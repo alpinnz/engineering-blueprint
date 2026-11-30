@@ -117,7 +117,7 @@ jobs:
             echo 'Expected exactly one verified npm release tarball.' >&2
             exit 1
           fi
-          npm publish "${packages[0]}" --access public --ignore-scripts --tag latest
+          npm publish "./${packages[0]}" --access public --ignore-scripts --tag latest
 
   publish-oidc:
     name: Publish npm using Trusted Publishing OIDC (opt-in)
@@ -153,4 +153,4 @@ jobs:
             echo 'Expected exactly one verified npm release tarball.' >&2
             exit 1
           fi
-          npm publish "${packages[0]}" --access public --ignore-scripts --tag latest
+          npm publish "./${packages[0]}" --access public --ignore-scripts --tag latest

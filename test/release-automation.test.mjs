@@ -84,6 +84,7 @@ test('npm release workflow triggers on pushed tags with mutually exclusive OIDC/
     'actions/download-artifact@v6',
   ])
     assert.ok(yml.includes(needle), `Missing workflow element: ${needle}`);
+  assert.equal((yml.match(/npm publish "\.\/\$\{packages\[0\]\}"/g) || []).length, 2);
   assert.doesNotMatch(yml, /workflow_dispatch:/);
   const bin = read('package.json');
   assert.ok(bin.includes('"version": "3.4.0"'));
