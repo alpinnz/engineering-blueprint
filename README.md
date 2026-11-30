@@ -125,7 +125,7 @@ Files contain **DRAFT/TODO placeholders**; generator output is not evidence that
 | `sync` | Backward-compatible update/injection command | Only with `--apply` |
 | `status --target . [--json]` | Report clean / edited / missing managed docs | No |
 | `validate --target . [--json]` | Fail if required docs or managed outputs are missing | No |
-| `audit --target . [--write]` | Inventory repository evidence, never overwrite existing audit | Only with `--write` |
+| `audit --target . [--write]` | Build a source-linked evidence inventory; never overwrite an existing report | Only with `--write` |
 | `tune --target . --focus quality` | Plan and display relevant available checks | No |
 | `tune ... --execute --record` | Run declared existing project commands, record actual results | Yes; explicit execution |
 | `new-feature --name product-import [--apply]` | Create feature spec/plan/tasks | Only with `--apply` |
@@ -145,6 +145,8 @@ npx create-engineering-blueprint@latest tune --target . --focus quality --execut
 ```
 
 **Tuning is NOT an autonomous refactor.** The CLI records known checks, distinguishes `PASS`, `FAIL`, `SKIPPED`, `NOT RUN`, and does not modify application source. The engineer/AI agent implements changes based on the feature plan and reviews the results.
+
+The audit report links each detected framework observation to its manifest or directory source. A present dependency or file is evidence of declaration or presence only; it does not prove runtime use or implementation quality. A missing signal means the configured root-level checks did not find it, not that the capability is absent.
 
 ## 5. Framework detection and monorepos
 

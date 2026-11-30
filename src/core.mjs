@@ -229,21 +229,22 @@ export function detectFramework(target, ambiguousOk = false) {
     matches.add('laravel');
     evidence.push('composer.json: laravel/framework');
   }
-  let python = '';
+  const pythonSources = [];
   for (const name of ['pyproject.toml', 'requirements.txt', 'Pipfile']) {
     const f = path.join(target, name);
-    if (isFile(f) && !fs.lstatSync(f).isSymbolicLink()) python += utf8(f).slice(0, 150000) + '\n';
+    if (isFile(f) && !fs.lstatSync(f).isSymbolicLink())
+      pythonSources.push({ name, content: utf8(f).slice(0, 150000) });
   }
-  if (/\bfastapi\b/i.test(python)) {
+  const fastapiSource = pythonSources.find(({ content }) => /\bfastapi\b/i.test(content));
+  if (fastapiSource) {
     matches.add('fastapi');
-    evidence.push('Python dependency: fastapi');
+    evidence.push(`${fastapiSource.name}: fastapi dependency`);
   }
-  if (
-    /\bdjango\b/i.test(python) ||
-    (isFile(path.join(target, 'manage.py')) && !/\bfastapi\b/i.test(python))
-  ) {
+  const djangoSource = pythonSources.find(({ content }) => /\bdjango\b/i.test(content));
+  const hasManagePy = isFile(path.join(target, 'manage.py'));
+  if (djangoSource || (hasManagePy && !fastapiSource)) {
     matches.add('django');
-    evidence.push('Django dependency / manage.py');
+    evidence.push(djangoSource ? `${djangoSource.name}: django dependency` : 'manage.py');
   }
   for (const candidate of ['pom.xml', 'build.gradle', 'build.gradle.kts']) {
     const f = path.join(target, candidate);
@@ -626,6 +627,8 @@ ${[...failures.map((x) => 'ERROR ' + x), ...warnings.map((x) => 'WARN ' + x)].jo
 
 function frameworkFacts(target, framework) {
   const facts = [];
+  const addFact = (observation, sources, status = 'observed') =>
+    facts.push({ observation, sources, status });
   const pkg = jsonFile(path.join(target, 'package.json'), {});
   const deps = { ...(pkg?.dependencies || {}), ...(pkg?.devDependencies || {}) };
   const categories = {
@@ -651,19 +654,26 @@ function frameworkFacts(target, framework) {
   };
   for (const [label, candidates] of Object.entries(categories)) {
     const found = candidates.filter((x) => Object.hasOwn(deps, x));
-    if (found.length) facts.push(`${label}: ${found.map((x) => '`' + x + '`').join(', ')}`);
+    if (found.length)
+      addFact(`${label}: ${found.map((x) => '`' + x + '`').join(', ')}`, ['package.json']);
   }
   if (isFile(path.join(target, 'tsconfig.json')))
-    facts.push('TypeScript config detected (strict mode not verified).');
+    addFact('TypeScript config detected (strict mode not verified).', ['tsconfig.json']);
   if (framework === 'nextjs') {
     const routers = ['app', 'src/app', 'pages', 'src/pages'].filter((x) =>
       isDir(path.join(target, x)),
     );
-    facts.push('Router directory signals: ' + (routers.join(', ') || 'none detected'));
+    addFact(
+      'Router directory signals: ' + (routers.join(', ') || 'none detected'),
+      routers.length ? routers.map((x) => `${x}/`) : ['app/', 'src/app/', 'pages/', 'src/pages/'],
+      routers.length ? 'observed' : 'not detected',
+    );
   }
   if (framework === 'go' && isFile(path.join(target, 'go.mod'))) {
     const src = utf8(path.join(target, 'go.mod')).slice(0, 150000);
-    facts.push('Go version directive: `' + (src.match(/^go\s+\S+/m) || ['unknown'])[0] + '`.');
+    const goVersion = src.match(/^go\s+\S+/m)?.[0];
+    if (goVersion) addFact(`Go version directive: \`${goVersion}\`.`, ['go.mod']);
+    else addFact('No Go version directive detected.', ['go.mod'], 'not detected');
     const deps = [
       'github.com/gin-gonic/gin',
       'github.com/go-chi/chi',
@@ -672,7 +682,7 @@ function frameworkFacts(target, framework) {
       'github.com/jackc/pgx',
     ];
     const found = deps.filter((x) => src.includes(x));
-    if (found.length) facts.push('Go dependencies mentioned: ' + found.join(', '));
+    if (found.length) addFact('Go dependencies mentioned: ' + found.join(', '), ['go.mod']);
   }
   if (framework === 'flutter' && isFile(path.join(target, 'pubspec.yaml'))) {
     const src = utf8(path.join(target, 'pubspec.yaml')).slice(0, 150000);
@@ -684,17 +694,41 @@ function frameworkFacts(target, framework) {
       'dio',
       'integration_test',
     ].filter((x) => new RegExp(`^\\s*${x}:`, 'm').test(src));
-    if (found.length) facts.push('Flutter packages mentioned: ' + found.join(', '));
+    if (found.length) addFact('Flutter packages mentioned: ' + found.join(', '), ['pubspec.yaml']);
   }
   return facts.length
     ? facts
-    : ['No framework-specific tools detected; inspect source and lockfiles manually.'];
+    : [
+        {
+          observation: 'No configured framework-specific tool signal was detected.',
+          sources: [],
+          status: 'not detected',
+        },
+      ];
 }
 export function audit(opts = {}) {
   const target = resolveTarget(opts.target ?? '.');
   const old = loadManifest(target);
   const detected = detectFramework(target, true);
   const fw = old?.framework ?? detected.framework ?? 'UNKNOWN';
+  const rootEntries = fs.readdirSync(target, { withFileTypes: true });
+  const composeFiles = rootEntries
+    .map((entry) => entry.name)
+    .filter((name) => /^(?:docker-)?compose(?:\.[a-z0-9_-]+)?\.ya?ml$/i.test(name))
+    .filter((name) => {
+      const filePath = path.join(target, name);
+      return isFile(filePath) && !fs.lstatSync(filePath).isSymbolicLink();
+    });
+  const childRepositories = rootEntries
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !entry.name.startsWith('.') &&
+        entry.name !== 'node_modules' &&
+        exists(path.join(target, entry.name, '.git')),
+    )
+    .map((entry) => entry.name)
+    .sort();
   const signals = [
     'go.mod',
     'pubspec.yaml',
@@ -702,13 +736,18 @@ export function audit(opts = {}) {
     'pyproject.toml',
     'Dockerfile',
     'docker-compose.yml',
+    'docker-compose.yaml',
     'compose.yml',
+    'compose.yaml',
     'tsconfig.json',
     '.env.example',
     'README.md',
   ]
     .filter((x) => isFile(path.join(target, x)))
     .map((x) => '`' + x + '`');
+  signals.push(
+    ...composeFiles.filter((x) => !signals.includes('`' + x + '`')).map((x) => '`' + x + '`'),
+  );
   signals.push(
     ...['src', 'lib', 'internal', 'cmd', 'test', 'tests', '.github/workflows']
       .filter((x) => isDir(path.join(target, x)))
@@ -717,6 +756,29 @@ export function audit(opts = {}) {
   const pkg = jsonFile(path.join(target, 'package.json'), {});
   const scripts =
     pkg?.scripts && typeof pkg.scripts === 'object' ? Object.keys(pkg.scripts).sort() : [];
+  const scriptsSource = isFile(path.join(target, 'package.json'))
+    ? '`package.json`'
+    : 'no `package.json` found';
+  const packageManagerSignals = [
+    ['pnpm-lock.yaml', 'pnpm'],
+    ['yarn.lock', 'yarn'],
+    ['bun.lock', 'bun'],
+    ['bun.lockb', 'bun'],
+    ['package-lock.json', 'npm'],
+  ]
+    .filter(([file]) => isFile(path.join(target, file)))
+    .map(([source, manager]) => ({ source, manager }));
+  const declaredManager =
+    typeof pkg?.packageManager === 'string' ? pkg.packageManager.split('@')[0] : '';
+  if (['npm', 'pnpm', 'yarn', 'bun'].includes(declaredManager))
+    packageManagerSignals.push({ source: 'package.json#packageManager', manager: declaredManager });
+  const packageManagerName = packageManager(target);
+  const packageManagerNames = [...new Set(packageManagerSignals.map(({ manager }) => manager))];
+  const packageManagerLine = packageManagerSignals.length
+    ? `- JavaScript package manager: \`${packageManagerName}\` (signals: ${packageManagerSignals.map(({ source, manager }) => `\`${source}\` → \`${manager}\``).join(', ')})`
+    : isFile(path.join(target, 'package.json'))
+      ? '- JavaScript package manager: `npm` by default; no lockfile or `packageManager` signal detected.'
+      : '- JavaScript package manager: not detected; no recognized lockfile or `package.json` found.';
   const required = [
     ['README.md', 'Project setup'],
     ['AGENTS.md', 'Agent rules'],
@@ -735,19 +797,29 @@ export function audit(opts = {}) {
     '## Detection',
     `- Project: \`${path.basename(target)}\``,
     `- Framework: **${fw}**`,
+    `- Selection source: ${old?.framework ? '`.engineering/blueprint-manifest.json`' : 'root-level detection signals'}`,
     '- Evidence:',
     ...(detected.evidence.length
       ? detected.evidence
-      : ['Insufficient evidence; select framework manually.']
+      : ['No supported framework signal detected; select a profile or use `generic`.']
     ).map((x) => '- ' + x),
-    `- Package manager: \`${packageManager(target)}\``,
+    packageManagerLine,
+    ...(packageManagerNames.length > 1
+      ? [
+          `- Warning: conflicting package-manager signals found for ${packageManagerNames.map((x) => `\`${x}\``).join(', ')}; review the lockfiles and declaration above.`,
+        ]
+      : []),
     '',
     '## Repository evidence',
     `- Signals: ${signals.join(', ') || 'None'}`,
-    `- Available package scripts: ${scripts.length ? scripts.map((x) => '`' + x + '`').join(', ') : 'None detected'}`,
+    `- Immediate child Git repositories (source: child \`.git\` markers): ${childRepositories.length ? childRepositories.map((name) => `\`${name}\``).join(', ') : 'None detected'}`,
+    `- Available package scripts (source: ${scriptsSource}): ${scripts.length ? scripts.map((x) => '`' + x + '`').join(', ') : 'None detected'}`,
     '',
-    '## Framework-specific evidence (not verified runtime behavior)',
-    ...frameworkFacts(target, fw).map((x) => '- ' + x),
+    '## Framework-specific observations (source declarations, not verified runtime behavior)',
+    ...frameworkFacts(target, fw).flatMap(({ observation, sources, status }) => [
+      `- **${status === 'observed' ? 'Observed' : 'Not detected'}:** ${observation}`,
+      `  - Source: ${sources.length ? sources.map((source) => `\`${source}\``).join(', ') : 'No configured source matched'}`,
+    ]),
     '',
     '## Documentation inventory',
     '| File | Status | Purpose |',
@@ -756,6 +828,11 @@ export function audit(opts = {}) {
       ([f, purpose]) =>
         `| \`${f}\` | ${isFile(path.join(target, f)) ? 'Found' : 'Missing'} | ${purpose} |`,
     ),
+    '',
+    '## Evidence limits',
+    '- A dependency declaration or file path proves its presence only; this audit does not verify runtime usage or application behavior.',
+    '- A missing signal means it was not detected in the configured root-level checks, not that the capability is absent.',
+    '- Confirm architecture, business rules, authorization, security behavior, test quality and deployment readiness against source and CI.',
     '',
     '## Human / agent verification needed',
     '- [ ] Confirm actual runtime framework/version and architecture from source.',

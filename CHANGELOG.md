@@ -7,6 +7,7 @@
 - Adds optional `--save-conflicts`, preserving customized templates and writing `.engineering/updates/<version>/*.incoming` proposals for review, never overwriting user files.
 - Retains historical managed hashes when human edits cause conflicts; improves update status/version visibility and stable date rendering.
 - Adds generated `docs/engineering/BLUEPRINT_UPDATES.md`, comprehensive international English update guides, Node-only tests, and upgrade regression coverage.
+- Makes audit observations source-linked, reports recognized Docker Compose files, and distinguishes detected JavaScript package-manager signals from defaults or missing evidence.
 - Keeps all 15 framework profiles, 12 AI adapters, feature/ADR tooling, GitHub Actions release and repository-secret `NPM_TOKEN` publishing support. No Spec Kit or third-party runtime dependency.
 
 ## 3.3.0 — `alpinnz/engineering-blueprint` repository secret publishing

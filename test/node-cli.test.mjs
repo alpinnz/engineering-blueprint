@@ -288,7 +288,54 @@ test('audit creates evidence without claiming business accuracy', (t) => {
   const text = audit({ target: p, write: true, ...silent });
   assert.match(text, /Framework: \*\*go\*\*/);
   assert.match(text, /not verified/i);
+  assert.match(text, /Source: `go\.mod`/);
+  assert.match(text, /JavaScript package manager: not detected/);
+  assert.match(text, /Evidence limits/);
   assert.ok(fs.existsSync(file(p, '.engineering/reports/PROJECT_AUDIT.md')));
+});
+test('audit cites detected sources and flags conflicting package-manager signals', (t) => {
+  const tmp = temp();
+  t.after(tmp.cleanup);
+  const p = project(tmp.directory);
+  fs.writeFileSync(
+    file(p, 'package.json'),
+    JSON.stringify({
+      name: 'pilot-frontend',
+      packageManager: 'npm@11.0.0',
+      dependencies: { next: '15.0.0', react: '19.0.0', zustand: '5.0.0' },
+    }),
+  );
+  fs.writeFileSync(file(p, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+  fs.writeFileSync(file(p, 'compose.dev.yaml'), 'services: {}\n');
+  fs.writeFileSync(file(p, 'compose.prod.yaml'), 'services: {}\n');
+  fs.writeFileSync(file(p, 'tsconfig.json'), '{}');
+  fs.mkdirSync(file(p, 'src/app'), { recursive: true });
+
+  const text = audit({ target: p, ...silent });
+  assert.match(text, /Framework: \*\*nextjs\*\*/);
+  assert.match(text, /package\.json.*→ `npm`/);
+  assert.match(text, /`pnpm-lock\.yaml` → `pnpm`/);
+  assert.match(text, /conflicting package-manager signals/);
+  assert.match(text, /`compose\.dev\.yaml`/);
+  assert.match(text, /`compose\.prod\.yaml`/);
+  assert.match(text, /\*\*Observed:\*\* Client state\/cache: `zustand`/);
+  assert.match(text, /\*\*Observed:\*\* Router directory signals: src\/app/);
+  assert.match(text, /Source: `package\.json`/);
+  assert.match(text, /Source: `tsconfig\.json`/);
+  assert.match(text, /Source: `src\/app\/`/);
+});
+test('audit reports immediate child repositories from Git markers only', (t) => {
+  const tmp = temp();
+  t.after(tmp.cleanup);
+  const p = project(tmp.directory);
+  for (const name of ['aqilova-api', 'aqilova-web'])
+    fs.mkdirSync(file(p, `${name}/.git`), { recursive: true });
+  fs.mkdirSync(file(p, '.idea/.git'), { recursive: true });
+  fs.mkdirSync(file(p, 'node_modules/.git'), { recursive: true });
+
+  const text = audit({ target: p, ...silent });
+  assert.match(text, /Immediate child Git repositories .*: `aqilova-api`, `aqilova-web`/);
+  assert.doesNotMatch(text, /`\.idea`|`node_modules`/);
 });
 test('tuning reports NOT RUN by default, PASS/FAIL and records evidence only', (t) => {
   const tmp = temp();

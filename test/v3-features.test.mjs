@@ -117,7 +117,9 @@ test('new backend framework detection supports Python, PHP, JVM and Rust', (t) =
     const p = path.join(tmp, id);
     fs.mkdirSync(p);
     write(p, rel, contents);
-    assert.equal(detectFramework(p).framework, id);
+    const detected = detectFramework(p);
+    assert.equal(detected.framework, id);
+    if (id === 'django') assert.ok(detected.evidence.some((x) => x.startsWith('pyproject.toml:')));
   }
   const project = path.join(tmp, 'manage-only');
   fs.mkdirSync(project);
