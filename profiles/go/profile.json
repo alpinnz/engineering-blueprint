@@ -1,0 +1,25 @@
+{
+  "id": "go",
+  "title": "Go (standard modules)",
+  "description": "Go backend/CLI/library projects, compatible with common routers.",
+  "checks": [
+    {
+      "name": "test",
+      "argv": ["go", "test", "./..."],
+      "when_file": "go.mod"
+    },
+    {
+      "name": "vet",
+      "argv": ["go", "vet", "./..."],
+      "when_file": "go.mod"
+    }
+  ],
+  "focus": {
+    "architecture": "Review package API surface, internal boundaries, interfaces and dependency direction.",
+    "quality": "Test business invariants, table-driven edge cases, error paths and race-prone code.",
+    "security": "Review context propagation, SQL injection, authz, input size and secure configuration.",
+    "performance": "Benchmark allocations/latency with go test -bench; profile before optimizing.",
+    "reliability": "Check context deadlines, goroutine lifecycle, retries, graceful shutdown and timeouts.",
+    "developer-experience": "Improve reproducible go test/go vet, module hygiene and small package APIs."
+  }
+}

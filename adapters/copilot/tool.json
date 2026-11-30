@@ -1,0 +1,8 @@
+{
+  "id": "copilot",
+  "title": "GitHub Copilot",
+  "description": "Repository-wide Copilot custom-instructions pointer.",
+  "files": {
+    "copilot-instructions.md": ".github/copilot-instructions.md"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "laravel",
+  "title": "Laravel",
+  "description": "PHP backend using Laravel and Composer",
+  "checks": [
+    {
+      "name": "tests",
+      "argv": ["php", "artisan", "test"],
+      "when_file": "artisan"
+    },
+    {
+      "name": "composer-validate",
+      "argv": ["composer", "validate", "--no-check-publish"],
+      "when_file": "composer.json"
+    }
+  ],
+  "focus": {
+    "architecture": "Review controllers, services, policies, queues, events, Eloquent relationships and migrations.",
+    "quality": "Test feature HTTP flows, authorization policies, database transactions and failure cases.",
+    "security": "Audit mass assignment, validation, policies, CSRF, queue secrets and credential leakage.",
+    "performance": "Measure query plans, N+1 eager loading, queue latency and cache correctness.",
+    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
+    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
+  }
+}

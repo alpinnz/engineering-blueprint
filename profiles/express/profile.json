@@ -1,0 +1,39 @@
+{
+  "id": "express",
+  "title": "Express (Node.js)",
+  "description": "Express API/service profile, JavaScript or TypeScript.",
+  "checks": [
+    {
+      "name": "lint",
+      "argv": ["{pm}", "run", "lint"],
+      "when_script": "lint",
+      "hint": "Confirmed script: lint"
+    },
+    {
+      "name": "typecheck",
+      "argv": ["{pm}", "run", "typecheck"],
+      "when_script": "typecheck",
+      "hint": "Confirmed script: typecheck"
+    },
+    {
+      "name": "test",
+      "argv": ["{pm}", "run", "test"],
+      "when_script": "test",
+      "hint": "Confirmed script: test"
+    },
+    {
+      "name": "build",
+      "argv": ["{pm}", "run", "build"],
+      "when_script": "build",
+      "hint": "Confirmed script: build"
+    }
+  ],
+  "focus": {
+    "architecture": "Inspect routing/middleware, controller-service-repository boundaries and DI choices.",
+    "quality": "Test HTTP contracts, auth errors, validation, middleware ordering and DB behavior.",
+    "security": "Review input validation, Helmet/TLS config, session cookies, rate limits, proxy trust and authz.",
+    "performance": "Measure event-loop delay, slow routes, memory, database queries and payload size.",
+    "reliability": "Audit async errors, graceful shutdown, timeouts, rate limits, retry and idempotency.",
+    "developer-experience": "Improve typed contracts, local dev scripts, startup config validation and deterministic tests."
+  }
+}

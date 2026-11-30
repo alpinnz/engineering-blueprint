@@ -1,0 +1,6 @@
+{
+  "framework": "react",
+  "tools": ["codex", "claude", "cursor", "copilot", "gemini"],
+  "preset": "standard",
+  "includeCi": false
+}

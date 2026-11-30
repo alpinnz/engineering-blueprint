@@ -1,0 +1,30 @@
+{
+  "id": "flutter",
+  "title": "Flutter / Dart",
+  "description": "Flutter mobile/desktop/web UI app profile.",
+  "checks": [
+    {
+      "name": "format-verify",
+      "argv": ["dart", "format", "--output=none", "--set-exit-if-changed", "."],
+      "when_file": "pubspec.yaml"
+    },
+    {
+      "name": "analyze",
+      "argv": ["flutter", "analyze"],
+      "when_file": "pubspec.yaml"
+    },
+    {
+      "name": "test",
+      "argv": ["flutter", "test"],
+      "when_directory": "test"
+    }
+  ],
+  "focus": {
+    "architecture": "Audit feature boundaries, widget vs view-model state, repositories and platform adapters.",
+    "quality": "Increase unit/widget tests of state transitions, navigation, validation and accessibility.",
+    "security": "Review secure persistence, deep links, auth/session handling, PII and platform permissions.",
+    "performance": "Measure frame times, memory, startup and rebuilds with Flutter DevTools on target devices.",
+    "reliability": "Inspect app lifecycle, background tasks, offline/retry, connectivity and state restoration.",
+    "developer-experience": "Improve reproducible Flutter SDK/version pinning, build flavors and test fixtures."
+  }
+}

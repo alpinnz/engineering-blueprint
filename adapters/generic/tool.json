@@ -1,0 +1,6 @@
+{
+  "id": "generic",
+  "title": "Generic / future coding agent",
+  "description": "Use AGENTS.md via a manual prompt for unsupported tools.",
+  "files": {}
+}

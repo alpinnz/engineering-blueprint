@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+Thumbs.db
+*.log
+examples/workspaces/
+node_modules/
+coverage/
+dist/
+*.tgz
+.npm/
+.idea
+.vscode

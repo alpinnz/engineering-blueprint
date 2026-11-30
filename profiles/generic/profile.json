@@ -1,0 +1,14 @@
+{
+  "id": "generic",
+  "title": "Other / Custom Framework",
+  "description": "Framework-neutral engineering documentation profile",
+  "checks": [],
+  "focus": {
+    "architecture": "Map the real runtime, modules, data flows, dependencies, architectural constraints and team conventions.",
+    "quality": "Identify available toolchain, scripts, unit/integration tests, linters and definition of done.",
+    "security": "Document authentication, authorization, trust boundaries, secrets, data classification and threat model.",
+    "performance": "Measure appropriate service or application metrics; never invent a benchmark.",
+    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
+    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
+  }
+}

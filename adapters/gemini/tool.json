@@ -1,0 +1,8 @@
+{
+  "id": "gemini",
+  "title": "Gemini CLI",
+  "description": "GEMINI.md imports AGENTS.md using documented context-import syntax.",
+  "files": {
+    "GEMINI.md": "GEMINI.md"
+  }
+}

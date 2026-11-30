@@ -1,0 +1,8 @@
+{
+  "id": "roo",
+  "title": "Roo Code",
+  "description": "Workspace .roo/rules pointer to AGENTS.md.",
+  "files": {
+    "01-engineering-blueprint.md": ".roo/rules/01-engineering-blueprint.md"
+  }
+}

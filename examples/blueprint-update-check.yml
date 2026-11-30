@@ -1,0 +1,21 @@
+# Copy to .github/workflows/blueprint-update-check.yml in the TARGET repository if desired.
+# Pin the generator to a tested version; update the pin in a deliberate PR.
+name: Check Engineering Blueprint Updates
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check for managed documentation updates
+        run: npx --yes create-engineering-blueprint@3.4.0 update --target . --check

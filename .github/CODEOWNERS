@@ -1,0 +1,6 @@
+# Ensure the owner reviews all changes; enforce in repository branch rulesets.
+* @alpinnz
+/.github/workflows/ @alpinnz
+/scripts/ @alpinnz
+/package.json @alpinnz
+/package-lock.json @alpinnz

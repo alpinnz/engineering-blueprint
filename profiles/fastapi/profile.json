@@ -1,0 +1,25 @@
+{
+  "id": "fastapi",
+  "title": "FastAPI (Python)",
+  "description": "FastAPI/ASGI API service profile.",
+  "checks": [
+    {
+      "name": "pytest",
+      "argv": ["python", "-m", "pytest"],
+      "when_file": "pyproject.toml"
+    },
+    {
+      "name": "ruff",
+      "argv": ["ruff", "check", "."],
+      "when_file": "ruff.toml"
+    }
+  ],
+  "focus": {
+    "architecture": "Audit routers, dependency injection, pydantic models and business/data boundaries.",
+    "quality": "Test schema validation, dependencies, error codes and async database integration.",
+    "security": "Review auth dependencies, request validation, secrets, CORS, rate limits and logging.",
+    "performance": "Profile event-loop blocking, serialization, queries and connection pools.",
+    "reliability": "Check async task lifecycle, timeouts, retries and process worker startup.",
+    "developer-experience": "Improve Python env reproducibility, lockfiles, typing and test commands."
+  }
+}

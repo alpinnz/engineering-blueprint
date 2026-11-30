@@ -1,0 +1,156 @@
+# Release on an annotated vMAJOR.MINOR.PATCH Git tag.
+# First publish: npm granular token stored as GitHub repository Actions secret NPM_TOKEN.
+# After the package exists, configure npm Trusted Publishing and set
+# NPM_PUBLISH_METHOD=oidc before direct token publishing is removed in January 2027.
+name: Publish npm on tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Validate release and build npm artifact
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      PUBLISH_METHOD: ${{ vars.NPM_PUBLISH_METHOD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate GitHub origin, auth mode, tag and release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" != 'alpinnz/engineering-blueprint' ]]; then
+            echo 'Only alpinnz/engineering-blueprint is authorized to publish this package.' >&2
+            exit 1
+          fi
+          if [[ -n "$PUBLISH_METHOD" && "$PUBLISH_METHOD" != 'token' && "$PUBLISH_METHOD" != 'oidc' ]]; then
+            echo 'NPM_PUBLISH_METHOD must be token or oidc.' >&2
+            exit 1
+          fi
+          if [[ "$(git cat-file -t "$GITHUB_REF")" != 'tag' ]]; then
+            echo 'Create an annotated release tag: git tag -a vX.Y.Z -m "Release vX.Y.Z"' >&2
+            exit 1
+          fi
+          if [[ "$(git rev-list -n 1 "$RELEASE_TAG")" != "$GITHUB_SHA" ]]; then
+            echo 'The Git tag must resolve to the triggering commit.' >&2
+            exit 1
+          fi
+          if [[ -z "$DEFAULT_BRANCH" ]] || ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"; then
+            echo 'Release tag must point to a commit on the default branch.' >&2
+            exit 1
+          fi
+          node scripts/release-check.mjs --tag "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+      - name: Install dependencies and run pre-publish checks
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run prepublish:check
+      - name: Pack exactly the validated source and generate checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          npm pack --ignore-scripts --pack-destination dist
+          (cd dist && sha256sum -- *.tgz > SHA256SUMS && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-release-package
+          path: |
+            dist/*.tgz
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-token:
+    name: Publish npm using repository Actions secret NPM_TOKEN
+    needs: verify
+    if: ${{ vars.NPM_PUBLISH_METHOD != 'oidc' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: npm-release-package
+          path: dist
+      - name: Verify checksum and publish with npm secret
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
+            echo 'Missing NPM_TOKEN: add a GitHub repository Actions secret named NPM_TOKEN.' >&2
+            exit 1
+          fi
+          (cd dist && sha256sum --check SHA256SUMS)
+          shopt -s nullglob
+          packages=(dist/*.tgz)
+          if [[ "${#packages[@]}" -ne 1 ]]; then
+            echo 'Expected exactly one verified npm release tarball.' >&2
+            exit 1
+          fi
+          npm publish "${packages[0]}" --access public --ignore-scripts --tag latest
+
+  publish-oidc:
+    name: Publish npm using Trusted Publishing OIDC (opt-in)
+    needs: verify
+    if: ${{ vars.NPM_PUBLISH_METHOD == 'oidc' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Require compatible npm for Trusted Publishing
+        run: npm install --global 'npm@^11.5.1'
+      - uses: actions/download-artifact@v6
+        with:
+          name: npm-release-package
+          path: dist
+      - name: Verify checksum and publish with GitHub OIDC
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check SHA256SUMS)
+          shopt -s nullglob
+          packages=(dist/*.tgz)
+          if [[ "${#packages[@]}" -ne 1 ]]; then
+            echo 'Expected exactly one verified npm release tarball.' >&2
+            exit 1
+          fi
+          npm publish "${packages[0]}" --access public --ignore-scripts --tag latest

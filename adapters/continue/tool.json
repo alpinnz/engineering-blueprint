@@ -1,0 +1,8 @@
+{
+  "id": "continue",
+  "title": "Continue",
+  "description": "Local .continue/rules rule with YAML frontmatter.",
+  "files": {
+    "01-engineering-blueprint.md": ".continue/rules/01-engineering-blueprint.md"
+  }
+}

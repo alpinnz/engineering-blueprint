@@ -1,0 +1,4 @@
+flowchart TB
+    client[Client / interface — verify] --> app[Application / service — {{FRAMEWORK}}]
+    app -. if applicable .-> store[(Data store — verify or remove)]
+    app -. if applicable .-> integration[External dependency — verify or remove]

@@ -1,0 +1,35 @@
+{
+  "id": "sveltekit",
+  "title": "SvelteKit",
+  "description": "SvelteKit application with server/client routes",
+  "checks": [
+    {
+      "name": "lint",
+      "argv": ["{pm}", "run", "lint"],
+      "when_script": "lint"
+    },
+    {
+      "name": "typecheck",
+      "argv": ["{pm}", "run", "typecheck"],
+      "when_script": "typecheck"
+    },
+    {
+      "name": "test",
+      "argv": ["{pm}", "run", "test"],
+      "when_script": "test"
+    },
+    {
+      "name": "build",
+      "argv": ["{pm}", "run", "build"],
+      "when_script": "build"
+    }
+  ],
+  "focus": {
+    "architecture": "Review server-only modules, load functions, actions, endpoint boundaries and cache decisions.",
+    "quality": "Test route loaders, form actions, error cases and server/client state separation.",
+    "security": "Audit server-only secrets, load data exposure, CSRF, permissions and untrusted HTML.",
+    "performance": "Profile SSR payload, hydration, route load, bundling and cache behavior.",
+    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
+    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
+  }
+}

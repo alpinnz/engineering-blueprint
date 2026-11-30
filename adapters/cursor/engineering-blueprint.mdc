@@ -1,0 +1,6 @@
+---
+description: Canonical cross-tool engineering rules and framework-specific guidance
+alwaysApply: true
+---
+# Engineering Blueprint — {{PROJECT_NAME}}
+Read and follow `AGENTS.md` as the canonical source of engineering rules. Use `docs/framework/FRAMEWORK_GUIDE.md` for {{FRAMEWORK}} changes, and relevant feature docs before implementation. This adapter only points to shared rules; do not duplicate policy.

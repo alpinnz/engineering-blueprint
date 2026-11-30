@@ -1,0 +1,8 @@
+{
+  "id": "claude",
+  "title": "Claude Code",
+  "description": "CLAUDE.md imports canonical AGENTS.md.",
+  "files": {
+    "CLAUDE.md": "CLAUDE.md"
+  }
+}

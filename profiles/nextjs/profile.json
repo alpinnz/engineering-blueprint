@@ -1,0 +1,39 @@
+{
+  "id": "nextjs",
+  "title": "Next.js (React)",
+  "description": "Next.js fullstack/web application profile with RSC awareness.",
+  "checks": [
+    {
+      "name": "lint",
+      "argv": ["{pm}", "run", "lint"],
+      "when_script": "lint",
+      "hint": "Confirmed script: lint"
+    },
+    {
+      "name": "typecheck",
+      "argv": ["{pm}", "run", "typecheck"],
+      "when_script": "typecheck",
+      "hint": "Confirmed script: typecheck"
+    },
+    {
+      "name": "test",
+      "argv": ["{pm}", "run", "test"],
+      "when_script": "test",
+      "hint": "Confirmed script: test"
+    },
+    {
+      "name": "build",
+      "argv": ["{pm}", "run", "build"],
+      "when_script": "build",
+      "hint": "Confirmed script: build"
+    }
+  ],
+  "focus": {
+    "architecture": "Audit server/client component boundaries, route handlers, cache and data ownership.",
+    "quality": "Test server components/actions, API routes, rendering states and user journeys.",
+    "security": "Protect server actions, cookies/sessions, authz, exposed env variables and injection surfaces.",
+    "performance": "Measure LCP/INP/CLS, bundle costs, cache strategy and server resource usage.",
+    "reliability": "Review cache invalidation, server failures, streaming/error boundaries and API retries.",
+    "developer-experience": "Improve route conventions, reliable preview builds, typechecks and deployment reproducibility."
+  }
+}

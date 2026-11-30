@@ -1,0 +1,25 @@
+{
+  "id": "rust",
+  "title": "Rust",
+  "description": "Rust project using Cargo",
+  "checks": [
+    {
+      "name": "cargo-tests",
+      "argv": ["cargo", "test"],
+      "when_file": "Cargo.toml"
+    },
+    {
+      "name": "cargo-check",
+      "argv": ["cargo", "check"],
+      "when_file": "Cargo.toml"
+    }
+  ],
+  "focus": {
+    "architecture": "Review crate/module boundaries, lifetimes, ownership, traits and error types.",
+    "quality": "Test invariants, fallible paths, concurrency and serialisation boundaries.",
+    "security": "Audit unsafe code blocks, untrusted input, panic paths and secret exposure.",
+    "performance": "Benchmark release builds, allocations, copies and async task scheduling.",
+    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
+    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
+  }
+}

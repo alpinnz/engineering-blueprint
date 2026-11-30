@@ -1,0 +1,35 @@
+{
+  "id": "nestjs",
+  "title": "NestJS",
+  "description": "TypeScript backend using NestJS modules and providers",
+  "checks": [
+    {
+      "name": "lint",
+      "argv": ["{pm}", "run", "lint"],
+      "when_script": "lint"
+    },
+    {
+      "name": "typecheck",
+      "argv": ["{pm}", "run", "typecheck"],
+      "when_script": "typecheck"
+    },
+    {
+      "name": "test",
+      "argv": ["{pm}", "run", "test"],
+      "when_script": "test"
+    },
+    {
+      "name": "build",
+      "argv": ["{pm}", "run", "build"],
+      "when_script": "build"
+    }
+  ],
+  "focus": {
+    "architecture": "Review module imports, provider scope, ports/adapters, DTOs and persistence boundaries.",
+    "quality": "Test controllers, injectable services, exception filters, guards and integration behavior.",
+    "security": "Audit guards, DTO validation pipes, role checks, unsafe deserialization and secret providers.",
+    "performance": "Measure request lifecycle, slow dependencies, memory use and cold start where relevant.",
+    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
+    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
+  }
+}
