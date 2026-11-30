@@ -4,7 +4,7 @@
 
 **Language:** English is the default for the CLI, published guides, examples, and generated engineering templates. See [Language Policy](docs/LANGUAGE_POLICY.md).
 
-**Status:** Locally built and tested. **Not published to npm by this release.** `npm create ...@latest` works **after** the package owner publishes the exact package. Do not assume the unscoped npm name is available.
+**Distribution:** `npm create ...@latest` requires a published npm version. Check the [package page](https://www.npmjs.com/package/create-engineering-blueprint) for current availability; a GitHub source release alone does not guarantee npm publication.
 
 - **Runtime:** Node.js **22+** (Node.js 24 or 26 LTS recommended as of November 2026), no runtime npm dependencies, no Python, no Spec Kit.
 - **OS:** Windows, macOS and Linux; no mandatory PowerShell/Bash scripts.

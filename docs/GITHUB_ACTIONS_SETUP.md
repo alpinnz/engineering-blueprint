@@ -17,7 +17,7 @@
 | Optional authentication selector | `NPM_PUBLISH_METHOD` | GitHub repository Actions **Variables**; leave unset for token mode |
 | Default branch | Whatever GitHub indicates (e.g. `main`) | Repository Settings |
 
-The npm package name is a desired distribution identifier, **not proof of npm namespace ownership or package availability**. Verify it yourself before the first release. The GitHub repository URL is the requested deployment target; no live GitHub write access is assumed by this offline archive.
+The npm package name is a desired distribution identifier, **not proof of npm namespace ownership or package availability**. Verify npm ownership before the first release. This repository is `alpinnz/engineering-blueprint`; GitHub Actions writes require maintainer access and the configured publish credential.
 
 ## 2. One-time GitHub repository setup
 

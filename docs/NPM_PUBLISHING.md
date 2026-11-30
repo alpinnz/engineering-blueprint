@@ -2,7 +2,7 @@
 
 **Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. All guides and wizard UI are English-first for international users. The Node CLI itself runs on Windows, macOS, and Linux.
 
-> **Release status:** This source archive and npm tarball are prepared and tested offline. They are **not already deployed** to GitHub or published to the npm Registry. A successful first release requires credentials, npm package ownership, and GitHub CI runs controlled by the maintainer.
+> **Release flow:** This guide describes the v3.4.0 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/create-engineering-blueprint) for current availability.
 >
 > **Security advisory (November 2026):** npm is targeting **January 2027** for removal of direct publishing with bypass-2FA granular access tokens. The included `NPM_TOKEN` route matches the current request, but **npm Trusted Publishing OIDC is the recommended long-term method**. Alternative: stage-only tokens + 2FA approval. See [npm documentation](https://docs.npmjs.com/about-access-tokens/).
 
