@@ -1,6 +1,6 @@
 # Engineering Blueprint Agent Toolkit
 
-A framework-aware catalog of reusable engineering instructions, agents, skills, rules, and optional hooks for Codex and Claude Code.
+A provider-neutral engineering toolkit for MCP-connected coding agents. It supplies task-aware workflows, specialist roles, reusable skills and rules, curated framework profiles, custom-stack fallback guidance, and optional client hooks.
 
 ## Connect the MCP server
 
@@ -22,14 +22,17 @@ Add this server to your MCP client's configuration:
 }
 ```
 
-Then ask your coding agent for a focused bundle, for example: “Give me the React + TypeScript toolkit with a code reviewer agent and the testing strategy skill.” The MCP catalog lists and composes artifacts; the coding agent reviews and applies the returned files in the project context.
+Once connected, the server instructions tell compatible agents to inspect the active repository and select a task-specific workflow automatically. For example, implementing a React + TypeScript screen from a design selects product and frontend perspectives, feature-slicing and accessibility skills, and relevant frontend rules.
 
-The server does not need a project path and does not write files. Framework and language context are selected in the MCP request. Optional hooks add that guidance after edits without running project commands.
+The server does not need a project path and does not read or write repository files. The coding agent discovers framework, language, Git provider, design system, APIs, and available checks from the active repository, then passes confirmed context to the planner. Unknown frameworks and languages use evidence-first fallback guidance.
+
+Portable `AGENTS.md`, skill folders, and role cards provide the shared baseline. Codex and Claude can also receive native files and an optional prompt hook that selects a workflow automatically. Other AI hosts can use the MCP catalog when they support MCP; automatic hook invocation depends on each host's capabilities and trust settings.
 
 ## Catalog and authoring
 
 - [MCP server and available tools](mcp-server/README.md)
 - [Agents, skills, rules, and client artifact layout](cross-client/README.md)
+- [Engineering roles and dynamic workflows](docs/ENGINEERING_WORKFLOWS.md)
 - [Framework profile authoring](docs/PROFILE_AUTHORING.md)
 - [Cross-platform MCP configuration](docs/CROSS_PLATFORM.md)
 

@@ -7,14 +7,41 @@ import { getProfiles } from '../cross-client/profiles.mjs';
 import {
   composeBundle,
   getArtifact,
-  getHookGuidance,
+  getPromptHookContext,
   listArtifacts,
 } from '../cross-client/artifacts.mjs';
+import { recommendWorkflow } from '../cross-client/workflows.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const RULES = path.join(ROOT, '.codex', 'rules');
 const PROTOCOL_VERSION = '2025-06-18';
+let consumingClient = 'portable';
+const SERVER_INSTRUCTIONS = [
+  'Engineering Blueprint is a read-only, provider-neutral engineering toolkit. It does not inspect or change the connected repository.',
+  'For software-development requests, automatically inspect the active repository using the host tools, identify confirmed Git provider, languages, frameworks, design system, APIs, data stores, CI and deployment tooling, then call blueprint_plan_workflow with the task and confirmed context. Do this without asking the user to call the MCP tool.',
+  'Use the planner output to select only relevant specialist roles, skills and rules. Fetch or compose those artifacts with blueprint_get_artifact or blueprint_compose_bundle. Treat roles as perspectives unless the host supports subagents.',
+  'The toolkit is provider-neutral over MCP and portable AGENTS.md/skills. Codex and Claude have optional native layouts and prompt hooks; do not claim another host supports them without checking that host documentation.',
+  'Follow the actual repository conventions and configured commands. Never invent checks, framework versions, provider capabilities or runtime results.',
+].join(' ');
 const specs = [
+  {
+    name: 'blueprint_plan_workflow',
+    description:
+      'Automatically select a senior-engineer workflow, specialist perspectives, skills, and rules for a development task. Pass the user request and any repository context already discovered by the host.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        task: { type: 'string', minLength: 1, maxLength: 12000 },
+        changedPaths: { type: 'array', items: { type: 'string' }, maxItems: 100 },
+        repositoryProvider: { type: 'string', maxLength: 120 },
+        framework: { type: 'string', maxLength: 120 },
+        language: { type: 'string', maxLength: 120 },
+        hookEventName: { type: 'string', enum: ['UserPromptSubmit'] },
+      },
+      required: ['task'],
+      additionalProperties: false,
+    },
+  },
   {
     name: 'blueprint_list_profiles',
     description: 'List available framework profiles.',
@@ -22,12 +49,12 @@ const specs = [
   },
   {
     name: 'blueprint_list_rules',
-    description: 'List Codex engineering rule documents.',
+    description: 'List reusable engineering rule documents.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'blueprint_get_rule',
-    description: 'Read a Codex engineering rule by its filename.',
+    description: 'Read an engineering rule by its filename.',
     inputSchema: {
       type: 'object',
       properties: { name: { type: 'string' } },
@@ -37,7 +64,8 @@ const specs = [
   },
   {
     name: 'blueprint_get_framework_guide',
-    description: 'Read a framework guide.',
+    description:
+      'Read a curated framework guide or create an evidence-first guide for a custom framework name.',
     inputSchema: {
       type: 'object',
       properties: { framework: { type: 'string' } },
@@ -87,7 +115,12 @@ const specs = [
       properties: {
         framework: { type: 'string' },
         language: { type: 'string' },
-        clients: { type: 'array', items: { type: 'string', enum: ['codex', 'claude'] } },
+        clients: {
+          type: 'array',
+          items: { type: 'string', enum: ['portable', 'codex', 'claude'] },
+          description:
+            'portable emits AGENTS.md, portable skill paths, and role cards; codex and claude add native files.',
+        },
         include: {
           type: 'array',
           items: {
@@ -95,33 +128,12 @@ const specs = [
             enum: ['instructions', 'agents', 'skills', 'rules', 'framework', 'hooks'],
           },
         },
-        agents: {
-          type: 'array',
-          items: { type: 'string', enum: ['architect', 'reviewer', 'security'] },
-        },
-        skills: {
-          type: 'array',
-          items: {
-            type: 'string',
-            enum: [
-              'architecture-review',
-              'code-review',
-              'security-review',
-              'testing-strategy',
-              'code-style',
-            ],
-          },
-        },
+        agents: { type: 'array', items: { type: 'string' } },
+        skills: { type: 'array', items: { type: 'string' } },
         rules: { type: 'array', items: { type: 'string' } },
       },
       additionalProperties: false,
     },
-  },
-  {
-    name: 'blueprint_hook_guidance',
-    description:
-      'Return concise project-specific engineering guidance for the optional post-edit hook. Does not inspect or modify files.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ];
 
@@ -139,23 +151,19 @@ function safeName(name, allowed) {
   return name;
 }
 
+function detectClient(name) {
+  if (typeof name !== 'string') return 'portable';
+  if (/codex/i.test(name)) return 'codex';
+  if (/claude/i.test(name)) return 'claude';
+  return 'portable';
+}
+
 function result(value) {
   return {
     content: [
       { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) },
     ],
   };
-}
-
-function hookGuidance() {
-  const framework = process.env.BLUEPRINT_FRAMEWORK || 'generic';
-  const language = process.env.BLUEPRINT_LANGUAGE || '';
-  return JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: 'PostToolUse',
-      additionalContext: getHookGuidance({ framework, language }),
-    },
-  });
 }
 
 function execute(name, args = {}) {
@@ -169,13 +177,17 @@ function execute(name, args = {}) {
       return result(fs.readFileSync(path.join(RULES, `${rule}.md`), 'utf8'));
     }
     case 'blueprint_get_framework_guide': {
-      const framework = safeName(args.framework, Object.keys(getProfiles()));
-      return result(
-        fs.readFileSync(path.join(ROOT, 'profiles', framework, 'FRAMEWORK_GUIDE.md'), 'utf8'),
-      );
+      if (typeof args.framework !== 'string') throw new Error('Framework name is required.');
+      return result(getArtifact({ id: args.framework, kind: 'framework' }));
     }
     case 'blueprint_list_artifacts':
       return result(listArtifacts({ kind: args.kind }));
+    case 'blueprint_plan_workflow':
+      return result(
+        args.hookEventName === 'UserPromptSubmit'
+          ? getPromptHookContext(args)
+          : recommendWorkflow(args),
+      );
     case 'blueprint_get_artifact':
       return result(
         getArtifact({
@@ -190,15 +202,20 @@ function execute(name, args = {}) {
         composeBundle({
           framework: args.framework || 'generic',
           language: args.language || '',
-          clients: args.clients || ['codex', 'claude'],
-          include: args.include || ['instructions', 'agents', 'skills', 'rules', 'framework'],
+          clients: args.clients || [consumingClient],
+          include: args.include || [
+            'instructions',
+            'agents',
+            'skills',
+            'rules',
+            'framework',
+            'hooks',
+          ],
           agents: args.agents,
           skills: args.skills,
           rules: args.rules,
         }),
       );
-    case 'blueprint_hook_guidance':
-      return result(hookGuidance());
     default:
       throw new Error(`Unknown tool: ${String(name)}`);
   }
@@ -248,8 +265,10 @@ function handle(message) {
     let value;
     switch (message.method) {
       case 'initialize':
+        consumingClient = detectClient(message.params?.clientInfo?.name);
         value = {
           protocolVersion: PROTOCOL_VERSION,
+          instructions: SERVER_INSTRUCTIONS,
           capabilities: {
             tools: { listChanged: false },
             resources: { listChanged: false },
@@ -297,15 +316,19 @@ function handle(message) {
             {
               name: 'compose_engineering_package',
               description:
-                'Select and compose framework-specific agents, skills, rules, and hooks.',
+                'Select and compose portable or host-specific agents, skills, rules, and optional hooks.',
               arguments: [
                 {
                   name: 'framework',
-                  description: 'Framework profile, such as react',
-                  required: true,
+                  description: 'Framework or stack label, such as react or a custom value',
+                  required: false,
                 },
                 { name: 'language', description: 'Language, such as typescript', required: false },
-                { name: 'client', description: 'Codex, Claude, or both', required: false },
+                {
+                  name: 'client',
+                  description: 'portable, codex, claude, or both native clients',
+                  required: false,
+                },
                 {
                   name: 'agents',
                   description: 'Agent IDs to include, such as reviewer',
@@ -344,7 +367,7 @@ function handle(message) {
                 role: 'user',
                 content: {
                   type: 'text',
-                  text: `Compose a read-only agent toolkit bundle for framework=${String(args.framework || 'generic')}, language=${String(args.language || '')}, clients=${String(args.client || 'codex,claude')}, agents=${String(args.agents || 'all')}, skills=${String(args.skills || 'all')}. Discover IDs with blueprint_list_artifacts, then call blueprint_compose_bundle using its agents and skills arrays. Include shared instructions, rules, and framework guidance. Include hooks only if the user requests them, and explain that hooks add guidance without running checks.`,
+                  text: `Compose a read-only agent toolkit bundle for framework=${String(args.framework || 'generic')}, language=${String(args.language || '')}, clients=${String(args.client || consumingClient)}, agents=${String(args.agents || 'recommended')}, skills=${String(args.skills || 'recommended')}. Use blueprint_plan_workflow first when a concrete task is available. Inspect the repository yourself; the MCP server does not. Include only relevant artifacts. For Codex or Claude, include the optional UserPromptSubmit MCP hook when automatic planning is requested and explain that the host may require hook trust review.`,
                 },
               },
             ],

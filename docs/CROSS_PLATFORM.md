@@ -22,7 +22,11 @@ Use the same MCP configuration on each operating system:
 }
 ```
 
-For repeatable team setups, pin a reviewed package version. The server does not require a target path; ask the coding agent for the framework, language, agents, skills, and rules needed in the active project.
+For repeatable team setups, pin a reviewed package version. The server does not require a target path; the coding agent inspects the active package and passes confirmed framework, language, changed paths, and Git provider context to the planner.
+
+The toolkit is provider-neutral for GitHub, Bitbucket, GitLab, and other repositories. Remote issue, pull request, and pipeline operations require the matching provider integration and permission in the AI host; this package does not call hosting APIs.
+
+Codex and Claude can use optional native prompt hooks for automatic task planning. Other MCP-capable hosts receive the same planner and portable artifacts, but automatic loading depends on host support for MCP instructions, skills, or lifecycle hooks.
 
 ## Run from a source checkout
 

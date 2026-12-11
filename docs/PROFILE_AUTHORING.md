@@ -1,6 +1,6 @@
 # Adding a Framework Profile
 
-Framework profiles provide focused guidance that the MCP catalog can compose for a coding agent. Add a profile directory with `profile.json` and `FRAMEWORK_GUIDE.md`; the caller selects it through the MCP request's `framework` field.
+Framework profiles provide curated guidance that the MCP catalog can compose for a coding agent. Add a profile directory with `profile.json` and `FRAMEWORK_GUIDE.md`; the caller selects it through the MCP request's `framework` field. Unlisted framework names already work through a generic evidence-first fallback, so add a curated profile only when it contributes stable, specific guidance.
 
 ## 1. Create a folder
 
@@ -36,4 +36,4 @@ Run `npm run lint` and inspect the composed bundle. Never use production secrets
 - Cross-platform UI: `flutter`
 - Other stacks: `generic` (select `framework: "generic"` in the MCP request)
 
-Framework selection is explicit. For a monorepo, request the framework profile appropriate to the package the coding agent is working in.
+Framework selection may be explicit or inferred by the coding agent from repository manifests and source. For a monorepo, inspect the package being changed and provide its framework context; do not apply one stack profile to unrelated packages.

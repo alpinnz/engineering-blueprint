@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getProfiles } from './profiles.mjs';
+import { recommendWorkflow } from './workflows.mjs';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const GENERATED_MARK =
@@ -22,12 +23,72 @@ const SKILLS = {
     body: 'Treat external input as untrusted. Inspect authentication and authorization, validation, output encoding, secrets, unsafe execution, and dependency boundaries. Separate confirmed findings from questions that need evidence.',
   },
   'testing-strategy': {
-    description: 'Choose and run meaningful tests for a change.',
-    body: 'Read the project testing rules and existing test conventions. Prioritize business behavior, regressions, edge cases, and integration boundaries. Run only checks present in the project and report their actual results.',
+    description: 'Choose appropriate behavior checks from the repository toolchain.',
+    body: 'Inspect existing test runners, scripts, and coverage boundaries. Select the narrowest useful checks for business behavior, regressions, edge cases, and integration contracts. Do not invent commands or test results; if no test suite exists, report that and use other configured validation.',
   },
   'code-style': {
     description: 'Apply the repository code style and naming conventions.',
     body: 'Inspect nearby files and existing formatter, linter, and compiler configuration first. Follow the clean-code and naming rules plus the selected framework guidance. Keep formatting changes scoped, do not add tooling without a concrete need, and do not reformat unrelated files.',
+  },
+  'repository-discovery': {
+    description:
+      'Discover the repository, provider, stack, conventions, and available checks before acting.',
+    body: 'Inspect repository instructions, the working tree, project manifests, representative source files, and configured checks. Identify the actual Git provider from remotes only when remote work matters. Record confirmed framework, language, runtime, build, test, lint, deployment, and package ownership; mark unknowns instead of guessing.',
+  },
+  'implementation-planning': {
+    description: 'Turn a development request into a small, verifiable implementation plan.',
+    body: 'Clarify the user-visible outcome, inspect current behavior and callers, and split work into the smallest independently useful vertical slices. Include contracts, failure states, accessibility or security boundaries where relevant, and repository-configured verification.',
+  },
+  'feature-slicing': {
+    description: 'Break product requirements or visual designs into coherent, shippable slices.',
+    body: 'Map user journeys, states, design references, data dependencies, and acceptance conditions. Slice by usable behavior rather than technical layer. Keep visual implementation aligned with the supplied design system and verify loading, empty, error, responsive, and accessible states.',
+  },
+  'frontend-engineering': {
+    description: 'Build maintainable web interfaces from the existing stack and design system.',
+    body: 'Inspect the current component system, routing, state ownership, styling, data-fetching pattern, and accessibility conventions. Implement composed, responsive UI with explicit loading, empty, error, disabled, and validation states. Avoid unnecessary effects, duplicated state, and new UI dependencies.',
+  },
+  'mobile-engineering': {
+    description:
+      'Build mobile experiences using the repository platform, navigation, and native UI conventions.',
+    body: 'Inspect the actual mobile framework, navigation, state ownership, platform-specific behavior, accessibility, offline needs, and build configuration. Handle loading, empty, error, permission, and lifecycle states. Keep secrets out of clients and avoid platform-specific assumptions until verified.',
+  },
+  'accessibility-review': {
+    description:
+      'Review user interfaces for semantic, keyboard, focus, and assistive-technology access.',
+    body: 'Check semantic structure, labels and accessible names, keyboard operation, focus order and restoration, announcements for dynamic state, contrast, reduced motion, and responsive behavior. Report concrete barriers and their affected interaction.',
+  },
+  'backend-engineering': {
+    description:
+      'Implement backend behavior with explicit contracts, validation, and failure handling.',
+    body: 'Inspect the application boundary, domain invariants, authorization, persistence, transactions, external calls, error mapping, and observability. Validate untrusted input at authoritative boundaries and preserve existing API and data contracts.',
+  },
+  'rest-api-design': {
+    description: 'Design or change REST APIs with stable contracts and safe failure behavior.',
+    body: 'Define resource semantics, request and response schemas, validation, authentication and authorization, status codes, error envelopes, pagination, idempotency, concurrency, and compatibility. Check OpenAPI or equivalent contract sources when present and update callers deliberately.',
+  },
+  'api-compatibility': {
+    description: 'Plan API and data migrations without breaking deployed consumers.',
+    body: 'Inventory producers, consumers, stored data, versions, and deployment order. Prefer additive expand-migrate-contract changes when multiple versions coexist. Document compatibility windows, backfills, rollback limits, and the exact condition for removing old behavior.',
+  },
+  'database-changes': {
+    description: 'Make database and schema changes with safe rollout and recovery.',
+    body: 'Inspect schema constraints, access patterns, transaction boundaries, existing migrations, and deployment topology. Consider lock duration, backfill size, concurrent writes, nullability, indexes, data validation, and rollback. Do not assume destructive migration reversibility.',
+  },
+  'container-and-delivery': {
+    description: 'Improve Docker, CI/CD, infrastructure, and release delivery safely.',
+    body: 'Inspect existing images, build stages, CI workflows, environments, secret handling, deployment strategy, and rollback path. Prefer reproducible builds, least privilege, pinned or controlled inputs, health checks, bounded operations, and small deployable changes. Never expose secrets in layers or logs.',
+  },
+  'performance-investigation': {
+    description: 'Investigate performance with measurements before optimizing.',
+    body: 'Identify the user-visible or operational symptom, collect a relevant profile, trace, metric, query plan, or benchmark, and locate the measured bottleneck. Compare expected benefit and regression risk before changing algorithms, caching, concurrency, payloads, or rendering.',
+  },
+  'production-readiness': {
+    description: 'Review service reliability, observability, and operational recovery.',
+    body: 'Check timeouts, cancellation, bounded retries, idempotency, concurrency, partial failures, health signals, structured diagnostics, alerts, and recovery procedures. Tie each recommendation to a concrete failure mode and operational owner.',
+  },
+  'debugging-workflow': {
+    description: 'Find and fix the root cause of a reproducible engineering failure.',
+    body: 'Reproduce or gather runtime evidence, locate the earliest violated invariant, trace its owning layer, then make the smallest root-cause fix. Check adjacent failure paths and use only verification commands that exist in the repository.',
   },
 };
 
@@ -38,6 +99,26 @@ const AGENTS = {
     'Review the actual changes for correctness, security, reliability, maintainability, and missing regression coverage. Do not edit files. Lead with actionable findings and cite exact paths; avoid style-only findings.',
   security:
     'Review trust boundaries, authorization, input handling, sensitive data, and unsafe operations. Do not edit files. Separate confirmed vulnerabilities from questions that need evidence and cite exact paths.',
+  'product-engineer':
+    'Turn a product request or design into user-centered vertical slices with clear acceptance conditions, edge states, dependencies, and delivery order. Keep behavior useful at every slice.',
+  'frontend-engineer':
+    'Implement and review user interfaces using the existing design system, routing, state model, accessibility rules, and project toolchain. Check responsive and asynchronous UI states.',
+  'mobile-engineer':
+    'Implement mobile experiences using the repository native or cross-platform framework, navigation, lifecycle, permission, accessibility, and offline conventions.',
+  'backend-engineer':
+    'Implement backend behavior at the correct domain boundary. Inspect contracts, authorization, validation, persistence, transactions, failures, and observability before editing.',
+  'api-engineer':
+    'Design and review API contracts, resource semantics, validation, authorization, compatibility, pagination, and idempotent failure behavior. Preserve deployed consumer expectations.',
+  'database-engineer':
+    'Review data ownership, schema constraints, transaction boundaries, migration ordering, concurrent writes, backfills, and rollback limits before proposing database changes.',
+  'platform-engineer':
+    'Improve build, Docker, CI/CD, infrastructure, and deployment paths using least privilege, reproducibility, observability, and a concrete rollback strategy.',
+  'performance-engineer':
+    'Investigate measurable performance symptoms with profiles, traces, metrics, query plans, or benchmarks. Optimize only the evidenced bottleneck and state the trade-offs.',
+  'reliability-engineer':
+    'Review timeouts, cancellation, retries, idempotency, concurrency, partial failure, monitoring, incident recovery, and production readiness against concrete failure modes.',
+  'quality-engineer':
+    'Select the smallest behavior-focused verification strategy supported by the repository. Inspect existing tooling, cover meaningful edge and integration boundaries, and report exact commands and observed results without inventing coverage.',
 };
 
 const GENERAL_RULES = [
@@ -86,18 +167,28 @@ function markDocument(content) {
 }
 
 function validateFramework(framework) {
-  if (!frameworkNames().includes(framework)) throw new Error(`Unknown framework: ${framework}`);
-  return framework;
+  if (typeof framework !== 'string' || framework.length > 120 || /[\r\n\0]/.test(framework))
+    throw new Error('Framework must be a single-line string of at most 120 characters.');
+  const selectedFramework = framework.trim() || 'generic';
+  return (
+    frameworkNames().find((name) => name.toLowerCase() === selectedFramework.toLowerCase()) ||
+    selectedFramework
+  );
 }
 
 function frameworkContent(framework, file) {
-  validateFramework(framework);
+  const selectedFramework = validateFramework(framework);
+  if (!frameworkNames().includes(selectedFramework)) {
+    const genericGuide = fs.readFileSync(path.join(ROOT, 'profiles', 'generic', file), 'utf8');
+    return `# ${selectedFramework} Engineering Guide\n\n${genericGuide}\n\n## Stack-specific discovery\n\nTreat \"${selectedFramework}\" as user-provided stack context. Inspect the actual manifest, source layout, compiler or runtime configuration, framework documentation, and repository checks before making framework-specific recommendations. Do not invent conventions or versions.`;
+  }
   return fs
-    .readFileSync(path.join(ROOT, 'profiles', framework, file), 'utf8')
+    .readFileSync(path.join(ROOT, 'profiles', selectedFramework, file), 'utf8')
     .replaceAll('{{PROJECT_NAME}}', 'the project');
 }
 
 function languageGuidance(language) {
+  const selectedLanguage = language.trim();
   const guidance = {
     typescript: [
       'Use the project TypeScript configuration and existing conventions.',
@@ -143,11 +234,18 @@ function languageGuidance(language) {
       'Validate request input and preserve explicit API error contracts.',
     ],
   };
-  return guidance[language]?.join('\n') || '';
+  if (guidance[selectedLanguage.toLowerCase()])
+    return guidance[selectedLanguage.toLowerCase()].join('\n');
+  if (!selectedLanguage) return '';
+  return [
+    `Use the repository's configured toolchain for ${selectedLanguage}; verify actual compiler, formatter, linter, and test commands before relying on them.`,
+    'Validate untrusted runtime data at boundaries; static types alone do not validate external input.',
+    'Follow established package, module, error-handling, and async-cancellation conventions. Do not add dependencies or tooling without a concrete need.',
+  ].join('\n');
 }
 
 function applicableRules(framework) {
-  const profile = getProfiles()[validateFramework(framework)];
+  const profile = getProfiles()[validateFramework(framework)] || getProfiles().generic;
   const profileId = profile.id;
   const domainRules = ['react', 'nextjs', 'vue', 'angular', 'sveltekit'].includes(profileId)
     ? FRAMEWORK_RULES.frontend
@@ -173,9 +271,9 @@ export function listArtifacts({ kind } = {}) {
     ...ruleNames().map((id) => ({ id, kind: 'rule', title: id })),
     ...frameworkNames().map((id) => ({ id, kind: 'framework', title: getProfiles()[id].title })),
     {
-      id: 'post-edit-guidance',
+      id: 'automatic-workflow',
       kind: 'hook',
-      title: 'Add project rules after edits through the MCP connection',
+      title: 'Select a task-specific workflow when a prompt is submitted',
     },
   ];
   if (kind && !['instructions', 'agent', 'skill', 'rule', 'framework', 'hook'].includes(kind)) {
@@ -186,22 +284,8 @@ export function listArtifacts({ kind } = {}) {
 
 export function getArtifact({ id, kind, framework = 'generic', language = '' }) {
   validateFramework(framework);
-  if (
-    ![
-      '',
-      'typescript',
-      'javascript',
-      'go',
-      'python',
-      'rust',
-      'java',
-      'kotlin',
-      'dart',
-      'php',
-    ].includes(language)
-  ) {
-    throw new Error(`Unsupported language: ${language}`);
-  }
+  if (typeof language !== 'string' || language.length > 120 || /[\r\n\0]/.test(language))
+    throw new Error('Language must be a single-line string of at most 120 characters.');
   if (kind === 'rule') return readRule(id);
   if (kind === 'framework') return frameworkContent(id, 'FRAMEWORK_GUIDE.md');
   if (kind === 'agent' && Object.hasOwn(AGENTS, id))
@@ -213,7 +297,7 @@ export function getArtifact({ id, kind, framework = 'generic', language = '' }) 
   if (Object.hasOwn(SKILLS, id)) return skillContent(id, framework, language);
   if (ruleNames().includes(id)) return readRule(id);
   if (frameworkNames().includes(id)) return frameworkContent(id, 'FRAMEWORK_GUIDE.md');
-  if (id === 'post-edit-guidance') return hookDescription();
+  if (id === 'automatic-workflow') return hookDescription();
   throw new Error(`Unknown artifact: ${id}`);
 }
 
@@ -239,6 +323,14 @@ Act as a pragmatic, evidence-driven senior software engineer. Challenge fragile,
 
 Prefer minimum unnecessary complexity. Apply KISS, YAGNI, DRY, SOLID, clear boundaries, explicit state ownership, backward compatibility, and evidence-based optimization pragmatically. Do not introduce abstractions, dependencies, global state, caching, or distributed-system complexity without a concrete need.
 
+## Automatic task workflow
+
+Before acting on a development request, inspect repository instructions, Git state and remotes when relevant, manifests, source boundaries, and available checks. Identify confirmed provider, languages, frameworks, runtimes, UI design system, APIs, data stores, CI, containers, and deployment targets; label anything unknown instead of guessing. Use the task-relevant workflow and specialist perspectives, scoped to the request.
+
+For UI and design work, map interactions and states before implementation. For APIs and data changes, preserve contracts and plan compatibility. For infrastructure and releases, check secrets, least privilege, rollout, and recovery. Review the final diff for regressions and unrelated changes.
+
+When Engineering Blueprint MCP is connected, automatically use its workflow planner for development tasks and compose only relevant artifacts. Do not ask the user to invoke toolkit tools manually. Treat specialist roles as focused perspectives; delegate only when the current host supports it and parallel work adds value.
+
 ## Change workflow
 
 For non-trivial work, follow problem → evidence → root cause → recommendation → implementation → verification. Inspect the existing code, conventions, callers, state ownership, and relevant tests before changing behavior. Choose the smallest viable change and consider regression risks.
@@ -259,25 +351,24 @@ Detailed engineering rules live in .codex/rules/. Framework guidance lives in do
 function skillContent(id, framework, language) {
   const skill = SKILLS[id];
   const extra = languageGuidance(language);
-  return `---\nname: ${id}\ndescription: ${skill.description} Use when a user requests ${id.replaceAll('-', ' ')}.\n---\n\n# ${id}\n\n${skill.body}\n\n## Project context\n\nRead AGENTS.md when present, docs/framework/FRAMEWORK_GUIDE.md, and applicable files under .codex/rules/. For ${framework}, honor the profile guide and existing project conventions.\n${extra ? `\n## Language guidance (${language})\n\n${extra}\n` : ''}\nNever invent findings or test results.`;
+  return `---\nname: ${id}\ndescription: ${skill.description} Use when the task involves ${skill.description.toLowerCase()}\n---\n\n# ${id}\n\n${skill.body}\n\n## Project context\n\nRead repository instructions and relevant manifests, source, deployment configuration, and applicable rules. For ${framework}, use the checked-in profile when available; otherwise verify the actual framework and official guidance.\n${extra ? `\n## Language guidance (${language})\n\n${extra}\n` : ''}\nNever invent findings or check results.`;
 }
 
 function hookDescription() {
-  return 'The optional post-edit hook calls blueprint_hook_guidance over the already configured Engineering Blueprint MCP connection. It adds concise project-specific rules to the coding agent context; it does not run formatters, tests, shell commands, or modify files. Remove the client hook configuration to disable it.';
+  return 'The optional prompt hook calls blueprint_plan_workflow over the already configured Engineering Blueprint MCP connection once per prompt. It adds a concise task-specific workflow without running project commands or modifying files. Remove the client hook configuration to disable automatic planning.';
 }
 
-function hookContext(framework, language) {
-  const guide = frameworkContent(framework, 'FRAMEWORK_GUIDE.md');
-  const conciseGuide = guide
-    .split('\n')
-    .filter((line) => line.trim().startsWith('- '))
-    .slice(0, 6)
-    .join('\n');
-  const rules = applicableRules(framework)
-    .map((name) => `- ${name}`)
-    .join('\n');
-  const languageText = languageGuidance(language);
-  return `Use the Engineering Blueprint rules for ${framework}${language ? ` + ${language}` : ''}.\nApplicable rule documents: ${rules}.\n${conciseGuide}${languageText ? `\n${languageText}` : ''}\nThis hook provides guidance only; run project checks only when explicitly requested or configured.`;
+function workflowContext(workflow) {
+  if (!workflow.domains.length || workflow.domains[0] === 'general-software-engineering')
+    return 'Inspect repository instructions and manifests, then use the Engineering Blueprint workflow planner and only the role and skill guidance relevant to this task.';
+  return [
+    `Engineering Blueprint task mode: ${workflow.mode}. Relevant areas: ${workflow.domains.join(', ')}.`,
+    `Use these specialist perspectives where useful: ${workflow.agents.join(', ') || 'general engineer'}.`,
+    `Load only the relevant skills: ${workflow.skills.join(', ')}.`,
+    `Apply these engineering rules: ${workflow.rules.join(', ')}.`,
+    `Workflow: ${workflow.phases.join(' ')}.`,
+    'Inspect repository instructions, manifests, code, Git provider, and configured tools yourself before relying on this recommendation; the MCP server does not read the project.',
+  ].join('\n');
 }
 
 function addFile(files, filePath, content, kind) {
@@ -287,31 +378,20 @@ function addFile(files, filePath, content, kind) {
 export function composeBundle({
   framework = 'generic',
   language = '',
-  clients = ['codex', 'claude'],
+  clients = ['portable'],
   include = ['instructions', 'agents', 'skills', 'rules', 'framework', 'hooks'],
-  agents = Object.keys(AGENTS),
-  skills = Object.keys(SKILLS),
-  rules = ruleNames(),
+  agents = ['architect', 'reviewer', 'security'],
+  skills = ['repository-discovery', 'implementation-planning', 'code-style'],
+  rules = applicableRules(framework),
 } = {}) {
   validateFramework(framework);
+  if (typeof language !== 'string' || language.length > 120 || /[\r\n\0]/.test(language))
+    throw new Error('Language must be a single-line string of at most 120 characters.');
   if (
-    ![
-      '',
-      'typescript',
-      'javascript',
-      'go',
-      'python',
-      'rust',
-      'java',
-      'kotlin',
-      'dart',
-      'php',
-    ].includes(language)
+    !Array.isArray(clients) ||
+    clients.some((client) => !['portable', 'codex', 'claude'].includes(client))
   ) {
-    throw new Error(`Unsupported language: ${language}`);
-  }
-  if (!Array.isArray(clients) || clients.some((client) => !['codex', 'claude'].includes(client))) {
-    throw new Error('Clients must contain codex and/or claude.');
+    throw new Error('Clients must contain portable, codex, and/or claude.');
   }
   if (
     !Array.isArray(include) ||
@@ -354,8 +434,10 @@ export function composeBundle({
     );
   }
   if (wants('skills')) {
-    for (const client of clients) {
-      const directory = client === 'codex' ? '.agents/skills' : '.claude/skills';
+    const skillDirectories = new Set(
+      clients.flatMap((client) => (client === 'claude' ? ['.claude/skills'] : ['.agents/skills'])),
+    );
+    for (const directory of skillDirectories)
       for (const id of skills)
         addFile(
           files,
@@ -363,12 +445,20 @@ export function composeBundle({
           markDocument(skillContent(id, framework, language)),
           'skill',
         );
-    }
   }
   if (wants('agents')) {
     for (const [id, description] of Object.entries(AGENTS).filter(([name]) =>
       agents.includes(name),
     )) {
+      if (clients.includes('portable'))
+        addFile(
+          files,
+          `.agents/agents/${id}.md`,
+          markDocument(
+            `# ${id}\n\n${description}\n\nInspect repository instructions and applicable rules before acting. Use this as a focused role when the host supports specialist agents, or as a review perspective otherwise.`,
+          ),
+          'portable-agent-guidance',
+        );
       if (clients.includes('claude'))
         addFile(
           files,
@@ -396,10 +486,6 @@ export function composeBundle({
         'create-engineering-blueprint@latest',
         'engineering-blueprint-mcp',
       ],
-      env: {
-        BLUEPRINT_FRAMEWORK: framework,
-        BLUEPRINT_LANGUAGE: language,
-      },
     };
     if (clients.includes('claude')) {
       addFile(
@@ -414,16 +500,20 @@ export function composeBundle({
         JSON.stringify(
           {
             hooks: {
-              PostToolUse: [
+              UserPromptSubmit: [
                 {
-                  matcher: 'Edit|Write',
                   hooks: [
                     {
                       type: 'mcp_tool',
                       server: 'engineering-blueprint',
-                      tool: 'blueprint_hook_guidance',
-                      input: {},
-                      timeout: 10,
+                      tool: 'blueprint_plan_workflow',
+                      input: {
+                        task: '${prompt}',
+                        framework,
+                        language,
+                        hookEventName: 'UserPromptSubmit',
+                      },
+                      timeout: 5,
                       onFailure: 'continue',
                     },
                   ],
@@ -441,7 +531,7 @@ export function composeBundle({
       addFile(
         files,
         '.codex/config.toml',
-        `[mcp_servers.engineering-blueprint]\ncommand = "npx"\nargs = ["--yes", "--package", "create-engineering-blueprint@latest", "engineering-blueprint-mcp"]\nenv = { BLUEPRINT_FRAMEWORK = ${JSON.stringify(framework)}, BLUEPRINT_LANGUAGE = ${JSON.stringify(language)} }\n`,
+        `[mcp_servers.engineering-blueprint]\ncommand = "npx"\nargs = ["--yes", "--package", "create-engineering-blueprint@latest", "engineering-blueprint-mcp"]\n`,
         'mcp-config',
       );
       addFile(
@@ -450,17 +540,21 @@ export function composeBundle({
         JSON.stringify(
           {
             hooks: {
-              PostToolUse: [
+              UserPromptSubmit: [
                 {
-                  matcher: 'Edit|Write',
                   hooks: [
                     {
                       type: 'mcp_tool',
                       server: 'engineering-blueprint',
-                      tool: 'blueprint_hook_guidance',
-                      input: {},
-                      timeout: 10,
-                      statusMessage: 'Loading project engineering rules',
+                      tool: 'blueprint_plan_workflow',
+                      input: {
+                        task: '${prompt}',
+                        framework,
+                        language,
+                        hookEventName: 'UserPromptSubmit',
+                      },
+                      timeout: 5,
+                      statusMessage: 'Selecting engineering workflow',
                     },
                   ],
                 },
@@ -477,8 +571,19 @@ export function composeBundle({
   return { framework, language, clients, files };
 }
 
-export function getHookGuidance({ framework = 'generic', language = '' } = {}) {
-  return hookContext(framework, language);
+export function getPromptHookContext(input = {}) {
+  const task = typeof input.task === 'string' ? input.task.trim() : '';
+  const output = {
+    hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: '' },
+  };
+  if (
+    !/\b(code|coding|software|repository|repo|feature|implement|bug|fix|refactor|api|ui|frontend|backend|docker|deploy|database|schema|security|performance|architecture|release|review|react|typescript|javascript|python|golang|java|kotlin|flutter|test|testing|quality|mobile|component|screen|figma|slicing|devops|platform|endpoint|migration|kode|coding|aplikasi|repositori|fitur|buatkan|buat|ubah|perbaiki|pengujian|keamanan|arsitektur|tampilan|halaman|komponen|rancang|desain|migrasi|rilis|kontainer|basis data)\b/i.test(
+      task,
+    )
+  )
+    return JSON.stringify(output);
+  output.hookSpecificOutput.additionalContext = workflowContext(recommendWorkflow(input));
+  return JSON.stringify(output);
 }
 
 export { applicableRules, frameworkNames, hookDescription, languageGuidance, ruleNames };

@@ -1,17 +1,18 @@
 # Agent Toolkit Catalog
 
-The `artifacts.mjs` module is the source catalog for general engineering instructions, three focused agents, five reusable skills, policy rules, and framework and language guidance. `profiles.mjs` loads the framework profile metadata used by catalog discovery.
+`artifacts.mjs` is the source catalog for engineering instructions, specialist roles, task skills, policy rules, and framework and language guidance. `workflows.mjs` chooses focused roles, skills, rules, and ordered phases from the task and repository context the host has already discovered. Curated profiles cover common stacks; unknown frameworks and languages receive generic evidence-first guidance rather than being rejected.
 
 ## MCP workflow
 
-Connect the package's `engineering-blueprint-mcp` server using the configuration in [the MCP guide](../mcp-server/README.md). Ask the coding agent for the needed framework, language, agents, skills, and rules. The agent can call `blueprint_list_artifacts` to discover IDs, then `blueprint_compose_bundle` to receive the proposed paths and file contents.
+Connect the package's `engineering-blueprint-mcp` server using the configuration in [the MCP guide](../mcp-server/README.md). MCP initialization instructions direct compatible agents to inspect the active repository and call `blueprint_plan_workflow` automatically for development work. The planner returns applicable perspectives, skills, rules, and phases. The agent can then fetch or compose relevant artifacts.
 
-The server is read-only. It does not need an absolute project path and never writes to the repository. The coding agent reviews the composed bundle and applies the requested files in the active project context.
+The server is read-only. It does not need an absolute project path and never writes to the repository. The coding agent reviews the composed bundle and applies requested files in the active project context.
 
 ## Client layouts
 
+- Portable: `AGENTS.md`, `.agents/skills/*/SKILL.md`, and `.agents/agents/*.md` role cards. MCP-capable hosts can fetch these artifacts without native agent support.
 - Codex: `AGENTS.md`, `.codex/agents/*.toml`, `.agents/skills/*/SKILL.md`, and `.codex/rules/*.md`.
 - Claude Code: `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`, and shared `.codex/rules/*.md`.
-- Optional hooks add an MCP-backed post-edit guidance hook. They do not run shell commands or project checks.
+- Codex and Claude bundles can include a `UserPromptSubmit` MCP hook that calls the planner once per prompt. It adds task guidance only; it does not inspect files, run commands, or edit source. Hook trust and review are controlled by the host.
 
-Framework-aware bundles include `docs/framework/FRAMEWORK_GUIDE.md`; language guidance is added to agent and skill instructions when selected.
+Framework-aware bundles include `docs/framework/FRAMEWORK_GUIDE.md`; language guidance is added to agent and skill instructions when selected. See [engineering roles and dynamic workflows](../docs/ENGINEERING_WORKFLOWS.md) for the cross-discipline process and portability limits.

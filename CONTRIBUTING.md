@@ -1,6 +1,6 @@
 # Contributing to Engineering Blueprint
 
-Engineering Blueprint is an English-first Node.js MCP catalog for reusable engineering instructions, agents, skills, rules, framework guidance, and optional client hooks. Contributions should keep artifacts useful across supported frameworks and MCP clients.
+Engineering Blueprint is an English-first Node.js MCP toolkit for provider-neutral engineering instructions, dynamic task workflows, specialist roles, skills, rules, curated framework guidance, and optional client hooks. Contributions should stay useful across repository hosts, frameworks, and MCP-capable AI providers.
 
 ## Set up the repository
 
@@ -14,8 +14,8 @@ Engineering Blueprint is an English-first Node.js MCP catalog for reusable engin
 
 - Open a focused issue or pull request with a clear description, reproducible steps and expected behavior.
 - Prefer small, reviewable changes. Document architectural trade-offs and compatibility implications.
-- For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); provide the profile metadata and both framework guides.
-- For new agents or skills, add catalog entries and composition support under `cross-client/`.
+- For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); add profile metadata and a focused `FRAMEWORK_GUIDE.md`.
+- For roles, skills, or task workflows, update the catalog and planner mapping under `cross-client/`; keep client-specific formats in the composition boundary.
 - Keep the MCP server read-only. It may return proposed paths and contents but must not inspect or modify the consuming project.
 - Never add file writing, project command execution, or project-path access to the MCP server.
 - Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.

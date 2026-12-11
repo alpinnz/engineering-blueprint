@@ -1,6 +1,6 @@
 # Engineering Blueprint MCP Server
 
-The npm package exposes its agent toolkit through this read-only MCP server. The server lists artifacts, reads selected guidance, and composes bundles for a coding agent to review in the active project context.
+The npm package exposes its engineering toolkit through this read-only MCP server. Its initialization instructions guide compatible agents to inspect the active repository and select a task-specific workflow automatically.
 
 ## Configure an MCP client
 
@@ -32,14 +32,14 @@ Configure a local MCP client with `command: node` and the absolute path to `mcp-
 
 ## Available tools
 
-- `blueprint_list_artifacts`: discover instructions, agents, skills, rules, framework guides, and hooks.
+- `blueprint_plan_workflow`: select task mode, engineering areas, specialist perspectives, skills, rules, and ordered workflow phases. Pass repository facts discovered by the host; the server never scans the project.
+- `blueprint_list_artifacts`: discover instructions, roles, skills, rules, framework guides, and hooks.
 - `blueprint_get_artifact`: read one artifact with optional framework and language context.
-- `blueprint_compose_bundle`: return selected client paths and contents without writing them.
-- `blueprint_hook_guidance`: provide concise framework guidance to an optional client hook.
-- `blueprint_list_profiles`, `blueprint_list_rules`, `blueprint_get_rule`, and `blueprint_get_framework_guide`: inspect framework and policy sources.
+- `blueprint_compose_bundle`: return portable or client-specific file paths and contents without writing them.
+- `blueprint_list_profiles`, `blueprint_list_rules`, `blueprint_get_rule`, and `blueprint_get_framework_guide`: inspect framework and policy sources. Unknown framework names receive generic evidence-first guidance.
 
-Example request: compose a React + TypeScript bundle with `agents: ["reviewer"]` and `skills: ["testing-strategy"]`. Include hooks only when requested. The coding agent reviews the proposed bundle and applies it within the project context.
+Example: for “implement a React + TypeScript screen from this design,” the planner selects product and frontend perspectives, feature-slicing and accessibility skills, and frontend rules. For an unlisted framework it tells the coding agent to verify the actual project and official framework documentation.
 
-## Safety
+## Provider and safety boundaries
 
-The server is read-only. It does not take a target directory, inspect project files, run project scripts, or write to the repository. Optional hooks provide guidance only.
+The server does not take a target directory, inspect project files, call GitHub or Bitbucket, run project scripts, or write to the repository. The host supplies repository evidence and performs authorized local or remote operations. Codex and Claude prompt hooks are optional and may require host trust review; other MCP-capable providers use the portable planner and artifact catalog.
