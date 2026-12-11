@@ -46,7 +46,7 @@
   "scripts": {
     "format": "prettier --write \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
     "format:check": "prettier --check \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
-    "lint": "node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check src/index.mjs && node --check src/artifacts.mjs && node --check src/profiles.mjs && node --check src/workflows.mjs",
+    "lint": "node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check src/index.mjs && node --check src/artifacts.mjs && node --check src/client-adapters.mjs && node --check src/profiles.mjs && node --check src/workflows.mjs",
     "verify": "npm run format:check && npm run lint && npm pack --dry-run",
     "precommit": "npm run verify && npm run release:check:current",
     "prepublish:check": "npm run precommit && npm run release:registry-check",

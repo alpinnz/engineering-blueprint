@@ -15,7 +15,7 @@ Engineering Blueprint is an English-first Node.js MCP toolkit for provider-neutr
 - Open a focused issue or pull request with a clear description, reproducible steps and expected behavior.
 - Prefer small, reviewable changes. Document architectural trade-offs and compatibility implications.
 - For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); add profile metadata and a focused `FRAMEWORK_GUIDE.md`.
-- For roles, skills, or task workflows, update the library catalog and planner under `src/`; keep host-specific formats in the bundle composer.
+- For roles, skills, or task workflows, update the library catalog and planner under `src/`; keep host-specific formats in `src/client-adapters.mjs`.
 - Keep the MCP server read-only. It may return proposed paths and contents but must not inspect or modify the consuming project.
 - Never add file writing, project command execution, or project-path access to the MCP server.
 - Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.
