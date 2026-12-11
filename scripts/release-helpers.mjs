@@ -39,8 +39,8 @@ export function validateRelease(packageJson, { tag, repository } = {}) {
   }
   if (packageJson.license !== 'MIT')
     errors.push('Expected MIT license metadata and a corresponding LICENSE file.');
-  if (!packageJson.bin?.['create-engineering-blueprint'])
-    errors.push('Missing create-engineering-blueprint executable in bin.');
+  if (!packageJson.bin?.['engineering-blueprint-mcp'])
+    errors.push('Missing engineering-blueprint-mcp executable in bin.');
   if (
     !Array.isArray(packageJson.files) ||
     !packageJson.files.includes('profiles/') ||

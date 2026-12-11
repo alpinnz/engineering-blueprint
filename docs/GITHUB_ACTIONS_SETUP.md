@@ -29,15 +29,6 @@ The npm package name is a desired distribution identifier, **not proof of npm na
 6. Set up branch protection / repository rulesets for your default branch and `v*` tags. Protect workflow files and `package.json` with required PR reviews. `CODEOWNERS` includes `@alpinnz` as owner; require Code Owner review in the branch rule if desired.
 7. Confirm the desired npm package is still available or owned by your npm account. A public GitHub repo does not grant ownership of an npm package name.
 
-### Optional: GitHub CLI
-
-```bash
-# Run from the repository root after `gh auth login`.
-gh repo view alpinnz/engineering-blueprint
-# Lists names and metadata, NEVER secret values:
-gh secret list --repo alpinnz/engineering-blueprint
-```
-
 ## 3. Configure `NPM_TOKEN` exactly where you already opened GitHub
 
 You have selected the **Repository Secrets** location, not an Environment Secret. Use these steps:
@@ -142,12 +133,10 @@ Find the run at <https://github.com/alpinnz/engineering-blueprint/actions>. The 
 ```bash
 npm view create-engineering-blueprint@4.0.0 version
 npm view create-engineering-blueprint dist-tags --json
-npx create-engineering-blueprint@latest setup --framework generic
-# or
-npx create-engineering-blueprint@latest --help
+npx --yes --package create-engineering-blueprint@4.0.0 engineering-blueprint-mcp
 ```
 
-Do the interactive CLI test inside a **new disposable folder**. Do not assume success until the Actions log and the npm Registry both confirm publication.
+Configure an MCP client with the published package and call `blueprint_list_artifacts`. Do not assume success until the Actions log and npm Registry confirm publication.
 
 ## 8. Upgrade to tokenless OIDC (recommended for 2027 and beyond)
 

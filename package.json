@@ -4,8 +4,6 @@
   "description": "Cross-client engineering agent toolkit with framework-aware rules, agents, skills, optional hooks, and an MCP artifact catalog.",
   "type": "module",
   "bin": {
-    "create-engineering-blueprint": "./bin/create-engineering-blueprint.mjs",
-    "engineering-blueprint": "./bin/create-engineering-blueprint.mjs",
     "engineering-blueprint-mcp": "./mcp-server/server.mjs"
   },
   "engines": {
@@ -13,7 +11,6 @@
   },
   "license": "MIT",
   "keywords": [
-    "create",
     "engineering-blueprint",
     "software-architecture",
     "ai-coding",
@@ -27,12 +24,9 @@
     "react",
     "golang",
     "flutter",
-    "nestjs",
-    "nodejs-cli"
+    "nestjs"
   ],
   "files": [
-    "bin/",
-    "src/",
     "profiles/",
     "docs/",
     "README.md",
@@ -49,7 +43,7 @@
     "test": "node --test test/*.test.mjs",
     "format": "prettier --write \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
     "format:check": "prettier --check \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
-    "lint": "node --check src/cli.mjs && node --check src/version.mjs && node --check bin/create-engineering-blueprint.mjs && node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check cross-client/artifacts.mjs && node --check cross-client/profiles.mjs && node --check cross-client/setup.mjs",
+    "lint": "node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check cross-client/artifacts.mjs && node --check cross-client/profiles.mjs",
     "verify": "npm run format:check && npm run lint && npm test && npm run smoke && npm pack --dry-run",
     "precommit": "npm run verify && npm run release:check:current",
     "prepublish:check": "npm run precommit && npm run release:registry-check",
@@ -60,8 +54,7 @@
     "release:check:current": "node scripts/release-current-check.mjs",
     "release:registry-check": "node scripts/prepublish-check.mjs",
     "release:configure": "node scripts/configure-repository.mjs",
-    "mcp": "node mcp-server/server.mjs",
-    "agent:setup": "node bin/create-engineering-blueprint.mjs setup"
+    "mcp": "node mcp-server/server.mjs"
   },
   "publishConfig": {
     "access": "public",

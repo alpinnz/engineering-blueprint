@@ -1,27 +1,17 @@
-# Engineering Blueprint Agent Toolkit
+# Agent Toolkit Catalog
 
-The toolkit is the package's primary product. It installs shared engineering instructions, selected framework guidance, native agent definitions, and skills for Codex and Claude Code. Its source of truth is the reusable baseline in this package and the versioned `.codex/rules/`; it does not read a developer's home directory at runtime.
+The `artifacts.mjs` module is the source catalog for general engineering instructions, three focused agents, five reusable skills, policy rules, and framework and language guidance. `profiles.mjs` loads the framework profile metadata used by catalog discovery.
 
-## Install from npm
+## MCP workflow
 
-```bash
-npx create-engineering-blueprint@latest setup --framework react --language typescript
-```
+Connect the package's `engineering-blueprint-mcp` server using the configuration in [the MCP guide](../mcp-server/README.md). Ask the coding agent for the needed framework, language, agents, skills, and rules. The agent can call `blueprint_list_artifacts` to discover IDs, then `blueprint_compose_bundle` to receive the proposed paths and file contents.
 
-Setup previews changes by default. Add `--apply` to create missing files. Existing files are preserved; use `--force --apply` only when you intend to replace conflicts.
+The server is read-only. It does not need an absolute project path and never writes to the repository. The coding agent reviews the composed bundle and applies the requested files in the active project context.
 
-```bash
-npx create-engineering-blueprint@latest setup --target ./web --framework react --language typescript --clients codex,claude --agents reviewer --skills testing-strategy,code-style --hooks --apply
-```
+## Client layouts
 
-The selected framework and language add focused context to the shared instructions, rules, agents, and skills. The available `skills` are architecture review, code review, security review, testing strategy, and code style. The available `agents` are architect, reviewer, and security.
+- Codex: `AGENTS.md`, `.codex/agents/*.toml`, `.agents/skills/*/SKILL.md`, and `.codex/rules/*.md`.
+- Claude Code: `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`, and shared `.codex/rules/*.md`.
+- Optional hooks add an MCP-backed post-edit guidance hook. They do not run shell commands or project checks.
 
-## Hooks
-
-Hooks are opt-in with `--hooks`. They call the configured Engineering Blueprint MCP server after edits to add concise framework guidance. They do not execute project scripts, format files, run tests, or block edits. Use project formatters, linters, tests, and Git hooks for actual checks.
-
-The generated MCP client command uses `npx` and the published `engineering-blueprint-mcp` binary. This requires a published toolkit version containing that binary and registry access on first run. Pin a reviewed package version for team configurations instead of relying on `latest`.
-
-## MCP catalog
-
-The read-only MCP server lets an agent list artifacts, read one artifact, and compose a file bundle before installation. It is optional; `setup` is the primary install path. MCP composition never writes into the target project.
+Framework-aware bundles include `docs/framework/FRAMEWORK_GUIDE.md`; language guidance is added to agent and skill instructions when selected.

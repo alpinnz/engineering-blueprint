@@ -1,6 +1,6 @@
 ﻿# Publishing `create-engineering-blueprint` to npm (v4.0.0)
 
-**Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. The CLI and guides are English-first. The Node CLI runs on Windows, macOS, and Linux.
+**Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. The MCP server and guides are English-first. The Node.js MCP server runs on Windows, macOS, and Linux.
 
 > **Release flow:** This guide describes the v4.0.0 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/create-engineering-blueprint) for current availability.
 >
@@ -12,7 +12,7 @@
 |---|---|
 | npm name | `create-engineering-blueprint` |
 | version in current source | `4.0.0` |
-| npm CLI | `npx create-engineering-blueprint@latest setup` |
+| MCP executable | `engineering-blueprint-mcp` |
 | GitHub | `https://github.com/alpinnz/engineering-blueprint` |
 | workflow | `.github/workflows/publish.yml` |
 | GitHub secret | `NPM_TOKEN` under **Settings â†’ Secrets and variables â†’ Actions â†’ Repository Secrets** |
@@ -21,7 +21,7 @@
 | Node.js requirement | Node.js `>=22` for the toolkit; release runner uses Node.js 24 |
 | npm access | Public npm Registry |
 
-The `create-` prefix works with npm's `npm create` initializer convention, but **the registry name must still be available or owned by the account publishing it**. If the name is unavailable, change `package.json` and its lockfile and revise user-facing commands for the new package name. A scoped initializer behaves differently; validate it before changing.
+MCP clients start the package with `npx --package create-engineering-blueprint engineering-blueprint-mcp`. The registry name must be available or owned by the account publishing it.
 
 ## 2. GitHub Secrets â€” matching your current setup
 
@@ -106,11 +106,10 @@ After a green GitHub Actions release and a successful npm Registry response:
 ```bash
 npm view create-engineering-blueprint@4.0.0 version
 npm view create-engineering-blueprint dist-tags --json
-npx create-engineering-blueprint@latest --help
-npx create-engineering-blueprint@latest setup --framework generic
+npx --yes --package create-engineering-blueprint@4.0.0 engineering-blueprint-mcp
 ```
 
-Run setup in a disposable project directory, inspect its preview, and use `--apply` only when ready to install the toolkit. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.
+Configure an MCP client with the published package and verify it can call `blueprint_list_artifacts`. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.
 
 ## 7. Upgrade to Trusted Publishing (recommended)
 

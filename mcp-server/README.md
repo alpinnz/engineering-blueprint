@@ -1,41 +1,45 @@
-# Engineering Blueprint MCP Catalog
+# Engineering Blueprint MCP Server
 
-The optional read-only MCP server exposes the agent toolkit catalog. It lets a client list artifacts, read one artifact, and compose a bundle before installing it. The primary install path is the npm `setup` command.
+The npm package exposes its agent toolkit through this read-only MCP server. The server lists artifacts, reads selected guidance, and composes bundles for a coding agent to review in the active project context.
 
-## Run from npm
-
-After an MCP-enabled package version is published, configure a client with:
+## Configure an MCP client
 
 ```json
 {
   "mcpServers": {
     "engineering-blueprint": {
       "command": "npx",
-      "args": ["--yes", "--package", "create-engineering-blueprint@latest", "engineering-blueprint-mcp"]
+      "args": [
+        "--yes",
+        "--package",
+        "create-engineering-blueprint@latest",
+        "engineering-blueprint-mcp"
+      ]
     }
   }
 }
 ```
 
-For repeatable team setups, pin a reviewed version rather than `latest`. The current npm-published `3.4.0` predates this agent-toolkit release and does not include `engineering-blueprint-mcp`; publish the next release before using the npx configuration.
+For reproducible team configuration, pin a reviewed package version instead of `latest`. The configuration needs no project path or project-specific file access.
 
-## Run from a local checkout
+## Run from a checkout
 
 ```bash
 node mcp-server/server.mjs
 ```
 
-For local MCP clients, configure `command: node` and the absolute path to `mcp-server/server.mjs`. No runtime npm dependencies or remote server are required.
+Configure a local MCP client with `command: node` and the absolute path to `mcp-server/server.mjs`. The server communicates over stdio and has no runtime npm dependencies.
 
-## MCP interfaces
+## Available tools
 
-- `blueprint_list_artifacts`: list instructions, agents, skills, rules, framework guides, and optional hooks.
-- `blueprint_get_artifact`: read one selected artifact.
-- `blueprint_compose_bundle`: return proposed file paths and contents for a chosen client, framework, and language. It never writes to a project.
-- `compose_engineering_package` prompt: guide selection and bundle composition.
+- `blueprint_list_artifacts`: discover instructions, agents, skills, rules, framework guides, and hooks.
+- `blueprint_get_artifact`: read one artifact with optional framework and language context.
+- `blueprint_compose_bundle`: return selected client paths and contents without writing them.
+- `blueprint_hook_guidance`: provide concise framework guidance to an optional client hook.
+- `blueprint_list_profiles`, `blueprint_list_rules`, `blueprint_get_rule`, and `blueprint_get_framework_guide`: inspect framework and policy sources.
 
-For example, request a React + TypeScript bundle with `agents: ["reviewer"]` and `skills: ["testing-strategy"]`. Add `hooks` to the `include` array only when requested. Shared general rules come from the versioned `.codex/rules/` files; the selected framework and language add focused guidance. Repository-specific instructions are not copied into generated projects.
+Example request: compose a React + TypeScript bundle with `agents: ["reviewer"]` and `skills: ["testing-strategy"]`. Include hooks only when requested. The coding agent reviews the proposed bundle and applies it within the project context.
 
 ## Safety
 
-MCP composition is read-only. Use `npx create-engineering-blueprint@latest setup ...` to preview and install the package. The optional hooks use the configured MCP connection to add framework guidance after edits; they do not execute project scripts, format files, run tests, or block edits. They are guidance, not enforcement.
+The server is read-only. It does not take a target directory, inspect project files, run project scripts, or write to the repository. Optional hooks provide guidance only.

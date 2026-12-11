@@ -1,6 +1,6 @@
 # Adding a Framework Profile
 
-Framework profiles provide focused guidance that the toolkit can compose into an existing project. Add a profile directory with `profile.json` and `FRAMEWORK_GUIDE.md`; framework selection is explicit through `--framework`.
+Framework profiles provide focused guidance that the MCP catalog can compose for a coding agent. Add a profile directory with `profile.json` and `FRAMEWORK_GUIDE.md`; the caller selects it through the MCP request's `framework` field.
 
 ## 1. Create a folder
 
@@ -23,7 +23,7 @@ profiles/myframework/
 ## 3. Write meaningful rules
 
 `FRAMEWORK_GUIDE.md` should cover runtime versions, module conventions, test strategy, security risks and common anti-patterns.
-Write guidance that helps agents follow the framework's conventions, boundaries, test practices, and security risks. The toolkit does not execute profile commands or modify application source.
+Write guidance that helps agents follow the framework's conventions, boundaries, test practices, and security risks. The MCP server only returns the guide content; it does not execute project commands or write application files.
 
 ## 4. Verify
 
@@ -34,6 +34,6 @@ Run `npm run lint` and inspect the composed bundle. Never use production secrets
 - Frontend: `react`, `nextjs`, `vue`, `angular`, `sveltekit`
 - Backend: `go`, `express`, `nestjs`, `fastapi`, `django`, `laravel`, `springboot`, `rust`
 - Cross-platform UI: `flutter`
-- Other stacks: `generic` (use explicit `--framework generic`)
+- Other stacks: `generic` (select `framework: "generic"` in the MCP request)
 
-Framework selection is explicit. For a monorepo, choose the project root whose framework guidance should be installed.
+Framework selection is explicit. For a monorepo, request the framework profile appropriate to the package the coding agent is working in.

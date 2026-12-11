@@ -1,40 +1,43 @@
 # Engineering Blueprint Agent Toolkit
 
-Install reusable engineering instructions, agents, skills, rules, and optional MCP hooks into an existing repository.
+A framework-aware catalog of reusable engineering instructions, agents, skills, rules, and optional hooks for Codex and Claude Code.
 
-## Setup
+## Connect the MCP server
 
-```bash
-npx create-engineering-blueprint@latest setup --framework react --language typescript
+Add this server to your MCP client's configuration:
+
+```json
+{
+  "mcpServers": {
+    "engineering-blueprint": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package",
+        "create-engineering-blueprint@latest",
+        "engineering-blueprint-mcp"
+      ]
+    }
+  }
+}
 ```
 
-Setup previews the proposed files by default. Add `--apply` to create missing files. Existing files are preserved; use `--force --apply` to replace conflicts.
+Then ask your coding agent for a focused bundle, for example: “Give me the React + TypeScript toolkit with a code reviewer agent and the testing strategy skill.” The MCP catalog lists and composes artifacts; the coding agent reviews and applies the returned files in the project context.
 
-```bash
-npx create-engineering-blueprint@latest setup \
-  --target ./web \
-  --framework react \
-  --language typescript \
-  --clients codex,claude \
-  --agents reviewer \
-  --skills testing-strategy,code-style \
-  --apply
-```
+The server does not need a project path and does not write files. Framework and language context are selected in the MCP request. Optional hooks add that guidance after edits without running project commands.
 
-The shared instructions and rules provide a general engineering baseline. Framework and language selections add focused guidance. The package does not read a developer's home directory or alter application source files.
+## Catalog and authoring
 
-## MCP catalog
+- [MCP server and available tools](mcp-server/README.md)
+- [Agents, skills, rules, and client artifact layout](cross-client/README.md)
+- [Framework profile authoring](docs/PROFILE_AUTHORING.md)
+- [Cross-platform MCP configuration](docs/CROSS_PLATFORM.md)
 
-The optional read-only MCP server lists artifacts, reads selected guidance, and composes bundles. Connect it with `npx --yes --package create-engineering-blueprint@latest engineering-blueprint-mcp`. The MCP server does not write project files; use the `setup` command to preview and install artifacts.
-
-See [MCP server setup](mcp-server/README.md) and [cross-client artifact details](cross-client/README.md).
-
-## Development
+## Development and releases
 
 - Node.js 22 or later; no runtime npm dependencies.
-- `npm run lint` checks source syntax.
-- `npm test` runs the toolkit and release checks.
+- `npm run mcp` starts the MCP server over stdio.
+- `npm run lint`, `npm test`, and `npm run smoke` validate the package.
 - `npm pack --dry-run` previews the npm package contents.
-- User-facing documentation is written in English.
 
-See [Contributing](CONTRIBUTING.md), [framework profile authoring](docs/PROFILE_AUTHORING.md), [release requirements](docs/RELEASE_REQUIREMENTS.md), and [changelog](CHANGELOG.md).
+See [Contributing](CONTRIBUTING.md), [release requirements](docs/RELEASE_REQUIREMENTS.md), and [changelog](CHANGELOG.md).

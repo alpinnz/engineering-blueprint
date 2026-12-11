@@ -1,6 +1,6 @@
 # Contributing to Engineering Blueprint
 
-Engineering Blueprint is an English-first Node.js agent toolkit for installing reusable engineering instructions, agents, skills, rules, and optional hooks into existing projects. Contributions should preserve the toolkit's preview-first safety model and keep artifacts useful across frameworks and AI clients.
+Engineering Blueprint is an English-first Node.js MCP catalog for reusable engineering instructions, agents, skills, rules, framework guidance, and optional client hooks. Contributions should keep artifacts useful across supported frameworks and MCP clients.
 
 ## Set up the repository
 
@@ -16,8 +16,8 @@ Engineering Blueprint is an English-first Node.js agent toolkit for installing r
 - Prefer small, reviewable changes. Document architectural trade-offs and compatibility implications.
 - For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); provide the profile metadata and both framework guides.
 - For new agents or skills, add catalog entries and composition support under `cross-client/`.
-- Keep toolkit setup preview-first. Do **not** make it overwrite existing project files unless the user explicitly passes `--force --apply`.
-- Never make a new config option silently enable `--apply`, `--execute`, network access, package installation, or deletion.
+- Keep the MCP server read-only. It may return proposed paths and contents but must not inspect or modify the consuming project.
+- Never add file writing, project command execution, or project-path access to the MCP server.
 - Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.
 - The pre-commit hook runs `npm run precommit`; use `npm run prepublish:check` for the full release metadata and npm Registry preflight.
 - Make test assertions reflect actual behavior. Do not report an OS, Node version, or CI test as passing unless executed.

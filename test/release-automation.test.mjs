@@ -108,7 +108,7 @@ test('docs describe repo Actions secret default, token retirement, and OIDC migr
     'repository-level',
     'git tag -a v4.0.0',
     'npm run release:check',
-    'npx create-engineering-blueprint@latest setup',
+    'engineering-blueprint-mcp',
   ])
     assert.ok(publishing.includes(needle), `Missing guide detail ${needle}`);
 });

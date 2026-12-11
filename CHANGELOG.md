@@ -2,11 +2,11 @@
 
 ## 4.0.0 — Cross-client agent toolkit
 
-- Makes preview-first toolkit setup the package's only project installation workflow.
+- Makes the npm MCP server the package's only consumer-facing interface.
 - Provides shared engineering instructions, selectable agents and skills, reusable rules, and framework- and language-aware guidance.
 - Adds optional read-only MCP artifact discovery and composition, with opt-in client hooks.
-- Preserves existing files by default; overwrite requires `--force --apply`.
-- Ships a focused CLI for toolkit setup and framework profile discovery.
+- Keeps MCP artifact discovery and bundle composition read-only; consuming clients apply reviewed files in project context.
+- Exposes the toolkit through the npm MCP executable.
 - Requires Node.js 22 or later and has no runtime npm dependencies.
 
 This is a major release with a toolkit-only package interface.

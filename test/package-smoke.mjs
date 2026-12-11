@@ -8,9 +8,10 @@ import assert from 'node:assert/strict';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'engineering-blueprint-smoke-'));
 
-function run(command, args, cwd) {
+function run(command, args, cwd, input) {
   const result = spawnSync(command, args, {
     cwd,
+    input,
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
     timeout: 120000,
@@ -44,42 +45,47 @@ try {
   npm(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', archive], sandbox);
 
   const packageRoot = path.join(sandbox, 'node_modules', 'create-engineering-blueprint');
-  const cli = path.join(packageRoot, 'bin', 'create-engineering-blueprint.mjs');
+  const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
+  assert.deepEqual(Object.keys(packageJson.bin), ['engineering-blueprint-mcp']);
+  assert.equal(fs.existsSync(path.join(packageRoot, 'src')), false);
+  assert.equal(fs.existsSync(path.join(packageRoot, 'bin')), false);
   assert.ok(fs.existsSync(path.join(packageRoot, 'cross-client', 'artifacts.mjs')));
-  assert.ok(fs.existsSync(path.join(packageRoot, 'mcp-server', 'server.mjs')));
-  assert.equal(run(process.execPath, [cli, '--version'], sandbox).trim(), '4.0.0');
+  assert.ok(fs.existsSync(path.join(packageRoot, '.codex', 'rules', 'security.md')));
+  assert.ok(fs.existsSync(path.join(packageRoot, 'profiles', 'react', 'FRAMEWORK_GUIDE.md')));
 
-  const target = path.join(tempRoot, 'project');
-  fs.mkdirSync(target);
-  const plan = JSON.parse(
-    run(
-      process.execPath,
-      [
-        cli,
-        'setup',
-        '--target',
-        target,
-        '--framework',
-        'react',
-        '--language',
-        'typescript',
-        '--agents',
-        'reviewer',
-        '--skills',
-        'testing-strategy',
-        '--clients',
-        'codex',
-        '--json',
-      ],
-      sandbox,
-    ),
-  );
-  assert.equal(plan.applied, false);
-  assert.ok(
-    plan.changes.some((change) => change.path === 'AGENTS.md' && change.status === 'create'),
-  );
-  assert.equal(fs.existsSync(path.join(target, 'AGENTS.md')), false);
-  console.log('PACKAGED TOOLKIT SMOKE PASS');
+  const server = path.join(packageRoot, 'mcp-server', 'server.mjs');
+  const requests = [
+    {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-06-18',
+        capabilities: {},
+        clientInfo: { name: 'smoke', version: '1' },
+      },
+    },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+    {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'blueprint_list_artifacts', arguments: { kind: 'agent' } },
+    },
+  ];
+  const responses = run(
+    process.execPath,
+    [server],
+    sandbox,
+    requests.map((request) => JSON.stringify(request)).join('\n') + '\n',
+  )
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  assert.equal(responses.length, 3);
+  assert.ok(responses[1].result.tools.some((tool) => tool.name === 'blueprint_compose_bundle'));
+  assert.match(responses[2].result.content[0].text, /reviewer/);
+  console.log(`PACKAGED MCP SMOKE PASS: ${packageJson.version}`);
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }

@@ -1,28 +1,33 @@
-# Cross-platform setup
+# Cross-platform MCP setup
 
-The Engineering Blueprint Agent Toolkit runs on Windows, macOS, and Linux with Node.js 22 or later. It uses Node.js filesystem APIs and has no runtime npm dependencies.
+The Engineering Blueprint MCP server runs on Windows, macOS, and Linux with Node.js 22 or later. It uses stdio and has no runtime npm dependencies.
 
-## Preview and install
+## Configure from npm
 
-Run setup from the target project root or pass an explicit path:
+Use the same MCP configuration on each operating system:
+
+```json
+{
+  "mcpServers": {
+    "engineering-blueprint": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package",
+        "create-engineering-blueprint@latest",
+        "engineering-blueprint-mcp"
+      ]
+    }
+  }
+}
+```
+
+For repeatable team setups, pin a reviewed package version. The server does not require a target path; ask the coding agent for the framework, language, agents, skills, and rules needed in the active project.
+
+## Run from a source checkout
 
 ```sh
-npx create-engineering-blueprint@latest setup --framework react --language typescript
-npx create-engineering-blueprint@latest setup --target ./my-app --framework go --clients codex --apply
+node /absolute/path/to/engineering-blueprint/mcp-server/server.mjs
 ```
 
-The first command prints a plan and makes no changes. `--apply` creates missing toolkit files. Existing files are preserved unless `--force --apply` is supplied.
-
-PowerShell example:
-
-```powershell
-npx create-engineering-blueprint@latest setup --target 'D:\Projects\my-app' --framework react --language typescript --apply
-```
-
-POSIX shell example:
-
-```sh
-npx create-engineering-blueprint@latest setup --target "$HOME/projects/my-app" --framework go --clients codex --apply
-```
-
-Framework profiles are selected explicitly. For a monorepo, choose the package root that should receive the selected guidance.
+Set the MCP client's `command` to `node` and its argument to the checkout's `mcp-server/server.mjs`. No shell-specific scripts or project path environment variables are required.
