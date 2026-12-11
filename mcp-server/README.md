@@ -1,6 +1,8 @@
 # Engineering Blueprint MCP Server
 
-The npm package exposes its engineering toolkit through this read-only MCP server. Its initialization instructions guide compatible agents to inspect the active repository and select a task-specific workflow automatically.
+The package exposes its engineering toolkit only through this read-only MCP server. Its initialization instructions guide compatible agents to inspect the active repository and select a task-specific workflow automatically.
+
+The MCP protocol adapter in `protocol.mjs` translates protocol requests into toolkit operations. `server.mjs` owns the stdio transport and package startup. Neither module writes to a consuming repository.
 
 ## Configure an MCP client
 

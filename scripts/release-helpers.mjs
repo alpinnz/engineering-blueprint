@@ -39,8 +39,16 @@ export function validateRelease(packageJson, { tag, repository } = {}) {
   }
   if (packageJson.license !== 'MIT')
     errors.push('Expected MIT license metadata and a corresponding LICENSE file.');
-  if (!packageJson.bin?.['engineering-blueprint-mcp'])
-    errors.push('Missing engineering-blueprint-mcp executable in bin.');
+  const executableNames = Object.keys(packageJson.bin ?? {});
+  if (executableNames.length !== 1 || executableNames[0] !== 'engineering-blueprint-mcp')
+    errors.push("engineering-blueprint-mcp must be the package's only executable.");
+  if (
+    !packageJson.exports ||
+    typeof packageJson.exports !== 'object' ||
+    Array.isArray(packageJson.exports) ||
+    Object.keys(packageJson.exports).length > 0
+  )
+    errors.push("The MCP executable must be the package's only public interface.");
   if (
     !Array.isArray(packageJson.files) ||
     !packageJson.files.includes('profiles/') ||

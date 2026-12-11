@@ -33,7 +33,7 @@ The npm registry's `latest` tag still points to the older 3.x package. These con
 ## Catalog and authoring
 
 - [MCP server and available tools](mcp-server/README.md)
-- [Library API and client artifact layout](docs/CLIENT_ARTIFACTS.md)
+- [Toolkit structure and client artifact layout](docs/CLIENT_ARTIFACTS.md)
 - [Engineering roles and dynamic workflows](docs/ENGINEERING_WORKFLOWS.md)
 - [Framework profile authoring](docs/PROFILE_AUTHORING.md)
 - [Cross-platform MCP configuration](docs/CROSS_PLATFORM.md)

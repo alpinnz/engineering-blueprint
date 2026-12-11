@@ -1,6 +1,8 @@
 # Agent Toolkit Catalog
 
-The package's consumer-facing interface is the MCP server. Its internal toolkit implementation lives under `src/`, and the stdio adapter under `mcp-server/` routes MCP requests to those reusable modules. `artifacts.mjs` contains the guidance catalog and bundle composition; `client-adapters.mjs` selects the portable, Codex, or Claude implementation through a small adapter factory. The adapter contract is documented with JSDoc and each client supplies one implementation; inheritance is unnecessary because these formats share a contract but no meaningful parent behavior. `workflows.mjs` selects focused roles, skills, rules, and phases from the task and repository context the host has discovered. Curated profiles cover common stacks; unknown frameworks and languages receive generic evidence-first guidance rather than being rejected.
+The MCP executable is the package's only consumer-facing interface. The package blocks JavaScript subpath exports; the internal toolkit barrel under `src/` is available only to the MCP adapter. The toolkit core lives under `src/`; `mcp-server/protocol.mjs` maps MCP requests to core operations, and `mcp-server/server.mjs` owns stdio and process startup. Dependencies point inward from the protocol adapter to the toolkit core.
+
+`artifacts.mjs` contains the guidance catalog and bundle composition. `client-adapters.mjs` selects Portable, Codex, or Claude output through a small adapter factory. The shared adapter contract is documented with JSDoc; inheritance is unnecessary because these formats share a contract but no meaningful parent behavior. `workflows.mjs` selects task-specific roles, skills, rules, and phases. Curated profiles cover common stacks; unknown frameworks and languages receive generic evidence-first guidance.
 
 ## MCP workflow
 
