@@ -6,14 +6,12 @@ import { fileURLToPath } from 'node:url';
 import {
   composeBundle,
   getArtifact,
-  getProfiles,
   getPromptHookContext,
   listArtifacts,
   recommendWorkflow,
 } from '../src/index.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const RULES = path.join(ROOT, '.codex', 'rules');
 const PROTOCOL_VERSION = '2025-06-18';
 let consumingClient = 'portable';
 const SERVER_INSTRUCTIONS = [
@@ -137,12 +135,8 @@ const specs = [
   },
 ];
 
-function ruleNames() {
-  return fs
-    .readdirSync(RULES)
-    .filter((name) => /^[a-z0-9-]+\.md$/.test(name))
-    .map((name) => name.slice(0, -3))
-    .sort();
+function artifactIds(kind) {
+  return listArtifacts({ kind }).map(({ id }) => id);
 }
 
 function safeName(name, allowed) {
@@ -169,12 +163,12 @@ function result(value) {
 function execute(name, args = {}) {
   switch (name) {
     case 'blueprint_list_profiles':
-      return result(Object.keys(getProfiles()));
+      return result(artifactIds('framework'));
     case 'blueprint_list_rules':
-      return result(ruleNames());
+      return result(artifactIds('rule'));
     case 'blueprint_get_rule': {
-      const rule = safeName(args.name, ruleNames());
-      return result(fs.readFileSync(path.join(RULES, `${rule}.md`), 'utf8'));
+      const rule = safeName(args.name, artifactIds('rule'));
+      return result(getArtifact({ id: rule, kind: 'rule' }));
     }
     case 'blueprint_get_framework_guide': {
       if (typeof args.framework !== 'string') throw new Error('Framework name is required.');
@@ -225,7 +219,7 @@ const send = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
 
 function resourceList() {
   return [
-    ...ruleNames().map((name) => ({
+    ...artifactIds('rule').map((name) => ({
       uri: `blueprint://rules/${name}`,
       name: `Rule: ${name}`,
       mimeType: 'text/markdown',
@@ -242,8 +236,8 @@ function resourceList() {
 function readResource(uri) {
   if (typeof uri !== 'string') throw new Error('Resource URI is required');
   if (uri.startsWith('blueprint://rules/')) {
-    const name = safeName(uri.slice('blueprint://rules/'.length), ruleNames());
-    return fs.readFileSync(path.join(RULES, `${name}.md`), 'utf8');
+    const name = safeName(uri.slice('blueprint://rules/'.length), artifactIds('rule'));
+    return getArtifact({ id: name, kind: 'rule' });
   }
   if (uri.startsWith('blueprint://artifacts/')) {
     const [kind, id, ...extra] = uri.slice('blueprint://artifacts/'.length).split('/');

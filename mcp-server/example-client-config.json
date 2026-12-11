@@ -5,7 +5,7 @@
       "args": [
         "--yes",
         "--package",
-        "create-engineering-blueprint@latest",
+        "github:alpinnz/engineering-blueprint#master",
         "engineering-blueprint-mcp"
       ]
     }

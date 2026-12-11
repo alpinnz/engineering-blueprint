@@ -163,7 +163,7 @@ performed unless they actually were.
 
 - This repository is an English-first Node.js MCP toolkit with portable instructions, dynamic task workflows, specialist roles, skills, rules, framework guidance, and optional Codex/Claude hooks. The server is read-only and must not inspect or modify project files.
 - Runtime: Node.js 22 or later; ECMAScript modules; no runtime npm dependencies.
-- Library source and public API: `src/`; MCP stdio adapter: `mcp-server/`; curated framework guidance: `profiles/`; reusable policy: `.codex/rules/`.
+- Toolkit implementation: `src/`; sole consumer-facing interface: MCP stdio executable in `mcp-server/`; curated framework guidance: `profiles/`; reusable policy: `.codex/rules/`.
 - Read `README.md`, `CONTRIBUTING.md`, and relevant source and framework profile documentation before changing behavior. Keep user-facing toolkit documentation in English per `docs/LANGUAGE_POLICY.md`.
 - Preserve the read-only MCP boundary: compose and return file bundles, but never inspect or write to a consuming project.
 - Useful checks are `npm run lint` and `npm run verify`. Report only checks actually run and their observed results.

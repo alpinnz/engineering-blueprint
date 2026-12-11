@@ -6,9 +6,6 @@
   "bin": {
     "engineering-blueprint-mcp": "./mcp-server/server.mjs"
   },
-  "exports": {
-    ".": "./src/index.mjs"
-  },
   "engines": {
     "node": ">=22.0.0"
   },
@@ -58,8 +55,7 @@
     "release:check": "node scripts/release-check.mjs",
     "release:check:current": "node scripts/release-current-check.mjs",
     "release:registry-check": "node scripts/prepublish-check.mjs",
-    "release:configure": "node scripts/configure-repository.mjs",
-    "mcp": "node mcp-server/server.mjs"
+    "release:configure": "node scripts/configure-repository.mjs"
   },
   "publishConfig": {
     "access": "public",

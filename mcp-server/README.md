@@ -12,7 +12,7 @@ The npm package exposes its engineering toolkit through this read-only MCP serve
       "args": [
         "--yes",
         "--package",
-        "create-engineering-blueprint@latest",
+        "github:alpinnz/engineering-blueprint#master",
         "engineering-blueprint-mcp"
       ]
     }
@@ -20,15 +20,17 @@ The npm package exposes its engineering toolkit through this read-only MCP serve
 }
 ```
 
-For reproducible team configuration, pin a reviewed package version instead of `latest`. The configuration needs no project path or project-specific file access.
+The repository currently uses an npm Git package spec because the registry's `latest` tag still points to the older 3.x package. After 4.x is published, pin its reviewed npm version for reproducible team configuration. The configuration needs no project path or project-specific file access.
 
 ## Run from a checkout
 
+From the repository root, test the current checkout through its npm package executable:
+
 ```bash
-node mcp-server/server.mjs
+npx --yes --package . engineering-blueprint-mcp
 ```
 
-Configure a local MCP client with `command: node` and the absolute path to `mcp-server/server.mjs`. The server communicates over stdio and has no runtime npm dependencies.
+For a client pointed at a source checkout, keep the same npm/npx interface and use the absolute checkout path as the package argument. The server communicates over stdio and has no runtime npm dependencies.
 
 ## Available tools
 

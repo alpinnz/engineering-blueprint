@@ -1,19 +1,6 @@
 # Agent Toolkit Catalog
 
-The npm package exposes a small library API from its package root:
-
-```js
-import {
-  composeBundle,
-  getArtifact,
-  getProfiles,
-  getPromptHookContext,
-  listArtifacts,
-  recommendWorkflow,
-} from 'create-engineering-blueprint';
-```
-
-The catalog, profiles, and workflow planner live under `src/`. The MCP stdio adapter lives separately under `mcp-server/` and uses the same library API. `artifacts.mjs` contains the reusable guidance catalog and bundle composition; `workflows.mjs` selects focused roles, skills, rules, and ordered phases from the task and repository context the host has already discovered. Curated profiles cover common stacks; unknown frameworks and languages receive generic evidence-first guidance rather than being rejected.
+The package's consumer-facing interface is the MCP server. Its internal toolkit implementation lives under `src/`, and the stdio adapter under `mcp-server/` routes MCP requests to those reusable modules. `artifacts.mjs` contains the guidance catalog and bundle composition; `workflows.mjs` selects focused roles, skills, rules, and ordered phases from the task and repository context the host has already discovered. Curated profiles cover common stacks; unknown frameworks and languages receive generic evidence-first guidance rather than being rejected.
 
 ## MCP workflow
 
