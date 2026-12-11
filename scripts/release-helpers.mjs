@@ -43,13 +43,11 @@ export function validateRelease(packageJson, { tag, repository } = {}) {
     errors.push('Missing create-engineering-blueprint executable in bin.');
   if (
     !Array.isArray(packageJson.files) ||
-    !packageJson.files.includes('templates/') ||
     !packageJson.files.includes('profiles/') ||
-    !packageJson.files.includes('adapters/')
+    !packageJson.files.includes('cross-client/') ||
+    !packageJson.files.includes('mcp-server/')
   ) {
-    errors.push(
-      'npm package files allowlist must include the core template/profile/adapter assets.',
-    );
+    errors.push('npm package files allowlist must include framework profiles and toolkit modules.');
   }
   if (typeof repository !== 'string' || !GITHUB_REPO.test(repository)) {
     errors.push('Expected GitHub owner/repository via --repo (or GITHUB_REPOSITORY).');

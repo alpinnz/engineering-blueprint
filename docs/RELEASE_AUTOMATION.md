@@ -1,4 +1,4 @@
-# npm Release Automation Design — GitHub Tag to npm Registry
+﻿# npm Release Automation Design â€” GitHub Tag to npm Registry
 
 ## Contract
 
@@ -11,7 +11,7 @@
 - **Not a publishing trigger:** ordinary branch push or pull request.
 
 ```text
-Tag push v3.4.0
+Tag push v4.0.0
       |
       v
 verify -- source identity, branch ancestry, tag, npm version, docs
@@ -32,7 +32,7 @@ publish-token (default)   publish-oidc (opt-in)
               npm publish .tgz
                     |
                     v
-       create-engineering-blueprint@3.4.0
+       create-engineering-blueprint@4.0.0
 ```
 
 ## Protection boundaries

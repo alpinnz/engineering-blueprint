@@ -36,7 +36,7 @@ export function main(argv = process.argv.slice(2)) {
         'package-lock.json must match package.json name and version; regenerate with npm install --package-lock-only.',
       );
     }
-    for (const file of ['LICENSE', 'README.md', 'QUICKSTART.md', '.github/workflows/publish.yml']) {
+    for (const file of ['LICENSE', 'README.md', '.github/workflows/publish.yml']) {
       if (!fs.existsSync(path.join(root, file)))
         errors.push(`Missing required release file: ${file}.`);
     }

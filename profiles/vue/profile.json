@@ -1,35 +1,5 @@
 {
   "id": "vue",
   "title": "Vue",
-  "description": "Vue SPA with Composition API / Vite or similar",
-  "checks": [
-    {
-      "name": "lint",
-      "argv": ["{pm}", "run", "lint"],
-      "when_script": "lint"
-    },
-    {
-      "name": "typecheck",
-      "argv": ["{pm}", "run", "typecheck"],
-      "when_script": "typecheck"
-    },
-    {
-      "name": "test",
-      "argv": ["{pm}", "run", "test"],
-      "when_script": "test"
-    },
-    {
-      "name": "build",
-      "argv": ["{pm}", "run", "build"],
-      "when_script": "build"
-    }
-  ],
-  "focus": {
-    "architecture": "Review component and composable boundaries, store ownership, router guards, and reactive state leakage.",
-    "quality": "Validate component behavior, accessibility, TypeScript and Vue Test Utils coverage.",
-    "security": "Audit v-html, untrusted navigation, XSS, authentication boundaries, and SSR assumptions.",
-    "performance": "Measure reactive updates, component renders, chunks, hydration (if any) and network traffic.",
-    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
-    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
-  }
+  "description": "Vue SPA with Composition API / Vite or similar"
 }

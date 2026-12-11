@@ -1,6 +1,0 @@
-{
-  "id": "codex",
-  "title": "OpenAI Codex",
-  "description": "Uses AGENTS.md natively; no adapter file needed.",
-  "files": {}
-}

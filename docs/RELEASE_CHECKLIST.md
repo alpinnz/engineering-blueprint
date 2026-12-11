@@ -1,4 +1,4 @@
-# npm Publishing Checklist — `alpinnz/engineering-blueprint`
+﻿# npm Publishing Checklist â€” `alpinnz/engineering-blueprint`
 
 ## First-time setup
 
@@ -17,12 +17,12 @@
 - [ ] `npm ci --ignore-scripts --no-audit --no-fund` succeeds on a supported Node.js version.
 - [ ] `npm run precommit` passes formatting, syntax, tests, offline package smoke, packing, and current release metadata checks.
 - [ ] `npm run prepublish:check` confirms all local checks pass and the exact package version is not already listed in npm.
-- [ ] `npm run release:check -- --tag v3.4.0 --repo alpinnz/engineering-blueprint` passes (change tag for later releases).
+- [ ] `npm run release:check -- --tag v4.0.0 --repo alpinnz/engineering-blueprint` passes (change tag for later releases).
 - [ ] `npm pack --dry-run --json` contains no credentials, `.env`, or unintended files.
 - [ ] Source reviewed, merged to GitHub default branch and branch CI is green.
-- [ ] Commit pushed, then **annotated** `v3.4.0` tag pushed; don't tag a different commit.
+- [ ] Commit pushed, then **annotated** `v4.0.0` tag pushed; don't tag a different commit.
 - [ ] GitHub Actions `verify` job passes and the expected token or OIDC job runs.
-- [ ] The Registry has the exact new version: `npm view create-engineering-blueprint@3.4.0 version`.
+- [ ] The Registry has the exact new version: `npm view create-engineering-blueprint@4.0.0 version`.
 - [ ] Test `npx create-engineering-blueprint@latest --help` in a clean directory.
 - [ ] Document remaining issues and next release changes in `CHANGELOG.md`.
 

@@ -1,8 +1,0 @@
-{
-  "id": "cursor",
-  "title": "Cursor",
-  "description": "Always-on .cursor/rules/*.mdc pointer to AGENTS.md.",
-  "files": {
-    "engineering-blueprint.mdc": ".cursor/rules/engineering-blueprint.mdc"
-  }
-}

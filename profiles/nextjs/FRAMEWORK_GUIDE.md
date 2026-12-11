@@ -1,7 +1,7 @@
 # Next.js Engineering Guide — {{PROJECT_NAME}}
 
 ## Verify application shape
-Inspect actual Next.js major version, App Router vs Pages Router, rendering strategy, deployment target, bundler and runtime. Never assume a new router architecture can be dropped into a legacy project.
+Inspect actual Next.js major version, App Router vs Pages Router, rendering strategy, deployment target, bundler and runtime. Never assume a new router architecture can be dropped into an existing project.
 
 ## Boundaries and correctness
 - Respect React Server Components vs Client Components and keep secrets/server-only functions on the server.

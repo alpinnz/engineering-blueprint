@@ -1,6 +1,0 @@
-# EXAMPLE ONLY - replace @team-or-user placeholders with actual GitHub owners.
-# Do NOT copy as an active CODEOWNERS file without review.
-*                               @team-or-user
-/docs/architecture/             @architecture-owner
-/docs/engineering/SECURITY.md   @security-owner
-/docs/contracts/                @api-owner

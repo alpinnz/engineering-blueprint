@@ -2,9 +2,9 @@
 
 ## Default language
 
-**English is the primary language of Engineering Blueprint**. User-facing CLI prompts, errors, `--help` output, README files, the quickstart guide, contributed documentation, framework profiles, AI agent guidance and generated templates should use clear, globally understandable English.
+**English is the primary language of Engineering Blueprint**. User-facing CLI prompts, errors, `--help` output, README files, contributed documentation, framework profiles, and AI agent guidance should use clear, globally understandable English.
 
-The language policy applies to the **toolkit's user interface and author-maintained materials**, not to the products built by users. Generated architecture/PRD documents are editable; teams may adopt their own language conventions as needed.
+The language policy applies to the **toolkit's user interface and author-maintained materials**, not to the products built by users.
 
 ## Writing guidelines
 
@@ -28,4 +28,4 @@ Localized documentation can be proposed as separately maintained files in `docs/
 
 ## Pull-request review
 
-Changes to the CLI user experience should include updates to the English quickstart and tests. CI checks cover the presence of the current English entry points and selected English-only prompts; maintainers still review clarity and accuracy manually.
+Changes to the CLI user experience should update the English README and relevant checks. Maintainers still review clarity and accuracy manually.

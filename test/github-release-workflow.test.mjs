@@ -12,7 +12,7 @@ const pkg = JSON.parse(read('package.json'));
 
 test('production package name and owner GitHub metadata are correctly configured', () => {
   assert.equal(pkg.name, 'create-engineering-blueprint');
-  assert.equal(pkg.version, '3.4.0');
+  assert.equal(pkg.version, '4.0.0');
   assert.equal(pkg.repository.url, 'git+https://github.com/alpinnz/engineering-blueprint.git');
   assert.equal(pkg.homepage, 'https://github.com/alpinnz/engineering-blueprint#readme');
   assert.equal(pkg.publishConfig.registry, 'https://registry.npmjs.org/');
@@ -45,8 +45,6 @@ test('default release reads repository secret only in publish-token step', () =>
 
 test('documentation names repository Actions Secrets and does not require an Environment Secret', () => {
   const docs = [
-    'README.md',
-    'QUICKSTART.md',
     'docs/GITHUB_ACTIONS_SETUP.md',
     'docs/NPM_PUBLISHING.md',
     'docs/RELEASE_AUTOMATION.md',

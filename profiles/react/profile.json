@@ -1,39 +1,5 @@
 {
   "id": "react",
   "title": "React (client UI)",
-  "description": "React application profile (Vite or other client tooling).",
-  "checks": [
-    {
-      "name": "lint",
-      "argv": ["{pm}", "run", "lint"],
-      "when_script": "lint",
-      "hint": "Confirmed script: lint"
-    },
-    {
-      "name": "typecheck",
-      "argv": ["{pm}", "run", "typecheck"],
-      "when_script": "typecheck",
-      "hint": "Confirmed script: typecheck"
-    },
-    {
-      "name": "test",
-      "argv": ["{pm}", "run", "test"],
-      "when_script": "test",
-      "hint": "Confirmed script: test"
-    },
-    {
-      "name": "build",
-      "argv": ["{pm}", "run", "build"],
-      "when_script": "build",
-      "hint": "Confirmed script: build"
-    }
-  ],
-  "focus": {
-    "architecture": "Audit component boundaries, custom hooks, state/data ownership and routing.",
-    "quality": "Strengthen component, hook and accessibility tests at behavior boundaries.",
-    "security": "Audit DOM injection, untrusted URLs, auth boundaries and unsafe token storage.",
-    "performance": "Profile interactions, avoid avoidable renders and measure bundle/network changes.",
-    "reliability": "Inspect async loading/errors, cancellation, retry, offline and optimistic updates.",
-    "developer-experience": "Improve local dev scripts, typed contracts, linting and component documentation."
-  }
+  "description": "React application profile (Vite or other client tooling)."
 }

@@ -1,20 +1,5 @@
 {
   "id": "springboot",
   "title": "Spring Boot",
-  "description": "Java/Kotlin backend using Spring Boot",
-  "checks": [
-    {
-      "name": "maven-tests",
-      "argv": ["mvn", "test"],
-      "when_file": "pom.xml"
-    }
-  ],
-  "focus": {
-    "architecture": "Review packages/modules, controllers, services, repositories, transactions and dependency direction.",
-    "quality": "Test service behavior, transaction boundaries, integration contracts and security filters.",
-    "security": "Audit method authorization, validation, secrets, Actuator exposure and unsafe data binding.",
-    "performance": "Measure startup, DB query plans, JVM memory, connection pools and latency percentiles.",
-    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
-    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
-  }
+  "description": "Java/Kotlin backend using Spring Boot"
 }

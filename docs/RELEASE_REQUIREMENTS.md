@@ -12,8 +12,8 @@
 | PUB-08 | Default publish credential comes from GitHub repository Actions Secret `NPM_TOKEN` | `publish-token` job, `${{ secrets.NPM_TOKEN }}` scoped to publish step |
 | PUB-09 | Support long-term tokenless publication | `publish-oidc` with `NPM_PUBLISH_METHOD=oidc`, npm Trusted Publisher |
 | PUB-10 | Keep developer machines OS-agnostic | Node.js CLI for Windows, macOS, Linux; shell used only inside Ubuntu Actions runner |
-| PUB-11 | Provide English-first docs and troubleshooting | README, QUICKSTART, GITHUB_ACTIONS_SETUP, NPM_PUBLISHING, RELEASE_AUTOMATION |
-| PUB-12 | Avoid unauthorized overwrites and maintain architecture guidance | Existing safe injector and framework/agent adapters unchanged |
+| PUB-11 | Provide English-first product and release guidance | README, GITHUB_ACTIONS_SETUP, NPM_PUBLISHING, RELEASE_AUTOMATION |
+| PUB-12 | Preserve preview-first toolkit setup and framework-aware guidance | Cross-client setup and framework profiles |
 | PUB-13 | Cross-platform CI matrix is configured, not falsely claimed as run | `.github/workflows/tests.yml` |
 | PUB-14 | Restrict repository metadata and release workflow edits | `.github/CODEOWNERS`; owners apply GitHub Rulesets |
 | PUB-15 | Do not publish from a PR or an ordinary branch push | Trigger is only `on.push.tags` |

@@ -1,6 +1,0 @@
-{
-  "id": "aider",
-  "title": "Aider",
-  "description": "No mandatory adapter; launch with aider --read AGENTS.md (read-only).",
-  "files": {}
-}

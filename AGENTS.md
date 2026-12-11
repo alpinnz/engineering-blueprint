@@ -161,13 +161,13 @@ performed unless they actually were.
 
 ## Project-specific context
 
-- This repository is an English-first Node.js CLI package that generates engineering documentation and AI coding instructions for existing or documentation-only repositories. It must not scaffold or modify application source code in target projects.
+- This repository is an English-first Node.js agent toolkit for installing reusable engineering instructions, agents, skills, rules, and optional client hooks into existing projects. It must not scaffold or modify application source code in target projects.
 - Runtime: Node.js 22 or later; ECMAScript modules; no runtime npm dependencies.
-- Main implementation: `bin/create-engineering-blueprint.mjs` and `src/`; profiles, templates, and AI adapters live in `profiles/`, `templates/`, and `adapters/`.
-- Read `README.md`, `CONTRIBUTING.md`, and relevant source, tests, profile/template/adapter documentation before changing behavior. Keep user-facing generated documentation in English per `docs/LANGUAGE_POLICY.md`.
+- Main implementation: `bin/create-engineering-blueprint.mjs`, `src/cli.mjs`, `cross-client/`, and `mcp-server/`; framework guidance lives in `profiles/` and reusable policy in `.codex/rules/`.
+- Read `README.md`, `CONTRIBUTING.md`, and relevant source, tests, and framework profile documentation before changing behavior. Keep user-facing toolkit documentation in English per `docs/LANGUAGE_POLICY.md`.
 - Preserve the preview-first safety model: never silently enable apply/execute, overwrite manually edited files, install dependencies, access the network, or delete files.
 - Useful checks are `npm run lint`, `npm test`, `npm run smoke`, and `npm run verify`. Report only checks actually run and their observed results.
-- Codex uses the root `AGENTS.md` natively; `adapters/codex/tool.json` intentionally has no extra adapter file. Do not add a competing Codex configuration without a concrete requirement.
+- Codex uses the root `AGENTS.md` natively. Do not add a competing Codex configuration without a concrete requirement.
 
 ## Local rule files
 

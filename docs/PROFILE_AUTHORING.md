@@ -1,14 +1,13 @@
 # Adding a Framework Profile
 
-The distribution contains 15 built-in profiles, including `generic`. Any framework can be added without changing the injector, as long as detection is either provided explicitly with `--framework` or implemented in `detectFramework()` (Node CLI).
+Framework profiles provide focused guidance that the toolkit can compose into an existing project. Add a profile directory with `profile.json` and `FRAMEWORK_GUIDE.md`; framework selection is explicit through `--framework`.
 
 ## 1. Create a folder
 
 ```text
 profiles/myframework/
 ├── profile.json
-├── FRAMEWORK_GUIDE.md
-└── TUNING_LOOP.md
+└── FRAMEWORK_GUIDE.md
 ```
 
 ## 2. Example JSON
@@ -17,37 +16,18 @@ profiles/myframework/
 {
   "id": "myframework",
   "title": "My Framework",
-  "description": "Project type and runtime assumptions.",
-  "checks": [
-    {"name": "lint", "argv": ["tool", "lint"], "when_file": "framework.config"},
-    {"name": "test", "argv": ["{pm}", "run", "test"], "when_script": "test"}
-  ],
-  "focus": {
-    "architecture": "Inspect actual module dependencies.",
-    "quality": "Review contracts and deterministic tests.",
-    "security": "Review trust boundaries, auth and secrets.",
-    "performance": "Baseline and benchmark one representative journey.",
-    "reliability": "Review retries, timeouts and error recovery.",
-    "developer-experience": "Improve reproducible local tools."
-  }
+  "description": "Project type and runtime assumptions."
 }
 ```
 
-Checks use direct argument arrays; **no shell interpolation**. Supported predicates: `when_script`, `when_file`, and `when_directory`; leave omitted for always eligible checks. `{pm}` is replaced with the detected JS package manager (`npm` fallback).
-
 ## 3. Write meaningful rules
 
-`FRAMEWORK_GUIDE.md` should cover runtime versions, module conventions, test strategy, security risks and common anti-patterns. `TUNING_LOOP.md` should contain concrete observation/measurement/validation methods; do not promise automatic code changes.
+`FRAMEWORK_GUIDE.md` should cover runtime versions, module conventions, test strategy, security risks and common anti-patterns.
+Write guidance that helps agents follow the framework's conventions, boundaries, test practices, and security risks. The toolkit does not execute profile commands or modify application source.
 
-Tokens in Markdown are substituted at injection time: `{{PROJECT_NAME}}`, `{{FRAMEWORK}}`, `{{FRAMEWORK_ID}}`, `{{PACKAGE_MANAGER}}`, `{{DATE}}`. Preserve this exact spelling.
+## 4. Verify
 
-## 4. Add recognition optionally
-
-If the user will pass `--framework myframework`, no detector change is required. For `--framework auto`, add an explicit, high-confidence detector; never guess from the folder name alone. For mixed monorepos, do not auto-select a profile when evidence is ambiguous.
-
-## 5. Test
-
-Run `npm test` and `npm run lint`, then smoke-test preview/apply/reapply to a disposable project directory. Never use production secrets in fixture manifests.
+Run `npm run lint` and inspect the composed bundle. Never use production secrets in profile fixtures.
 
 ## Examples of existing profiles
 
@@ -56,4 +36,4 @@ Run `npm test` and `npm run lint`, then smoke-test preview/apply/reapply to a di
 - Cross-platform UI: `flutter`
 - Other stacks: `generic` (use explicit `--framework generic`)
 
-Avoid detection based on untrustworthy folder names. A multi-framework `package.json` may represent a monorepo; select a subproject root or pass `--framework` only when ownership is clear.
+Framework selection is explicit. For a monorepo, choose the project root whose framework guidance should be installed.

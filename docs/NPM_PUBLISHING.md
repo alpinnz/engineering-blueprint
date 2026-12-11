@@ -1,8 +1,8 @@
-# Publishing `create-engineering-blueprint` to npm (v3.4.0)
+﻿# Publishing `create-engineering-blueprint` to npm (v4.0.0)
 
-**Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. All guides and wizard UI are English-first for international users. The Node CLI itself runs on Windows, macOS, and Linux.
+**Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. The CLI and guides are English-first. The Node CLI runs on Windows, macOS, and Linux.
 
-> **Release flow:** This guide describes the v3.4.0 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/create-engineering-blueprint) for current availability.
+> **Release flow:** This guide describes the v4.0.0 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/create-engineering-blueprint) for current availability.
 >
 > **Security advisory (November 2026):** npm is targeting **January 2027** for removal of direct publishing with bypass-2FA granular access tokens. The included `NPM_TOKEN` route matches the current request, but **npm Trusted Publishing OIDC is the recommended long-term method**. Alternative: stage-only tokens + 2FA approval. See [npm documentation](https://docs.npmjs.com/about-access-tokens/).
 
@@ -11,20 +11,19 @@
 | Field | Value |
 |---|---|
 | npm name | `create-engineering-blueprint` |
-| version in current source | `3.4.0` |
-| npm initializer | `npm create engineering-blueprint@latest` |
-| alternative CLI | `npx create-engineering-blueprint@latest` |
+| version in current source | `4.0.0` |
+| npm CLI | `npx create-engineering-blueprint@latest setup` |
 | GitHub | `https://github.com/alpinnz/engineering-blueprint` |
 | workflow | `.github/workflows/publish.yml` |
-| GitHub secret | `NPM_TOKEN` under **Settings → Secrets and variables → Actions → Repository Secrets** |
+| GitHub secret | `NPM_TOKEN` under **Settings â†’ Secrets and variables â†’ Actions â†’ Repository Secrets** |
 | default authentication | `token` (no variable required) |
 | opt-in authentication | `oidc` (set `NPM_PUBLISH_METHOD=oidc` in GitHub Actions Variables) |
-| Node.js requirement | Node.js `>=22` for generator; release runner uses Node.js 24 |
+| Node.js requirement | Node.js `>=22` for the toolkit; release runner uses Node.js 24 |
 | npm access | Public npm Registry |
 
 The `create-` prefix works with npm's `npm create` initializer convention, but **the registry name must still be available or owned by the account publishing it**. If the name is unavailable, change `package.json` and its lockfile and revise user-facing commands for the new package name. A scoped initializer behaves differently; validate it before changing.
 
-## 2. GitHub Secrets — matching your current setup
+## 2. GitHub Secrets â€” matching your current setup
 
 Use the following GitHub links:
 
@@ -56,7 +55,7 @@ npm run hooks:install # once per contributor clone
 npm run format
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v3.4.0 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.0 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
@@ -67,10 +66,10 @@ npm pack --dry-run --json
 Before pushing the release tag:
 
 1. Merge the code and `.github/workflows/*.yml` files to the repository default branch.
-2. GitHub **Settings → Rules → Rulesets**: restrict `v*` tag creation/deletion; protect the default branch and require CI/PR reviews. Require code-owner review if you want `.github/CODEOWNERS` to be enforceable.
-3. GitHub **Settings → Actions → General**: confirm workflows are allowed and default token permissions remain read-only. Each job requests its own specific permissions.
+2. GitHub **Settings â†’ Rules â†’ Rulesets**: restrict `v*` tag creation/deletion; protect the default branch and require CI/PR reviews. Require code-owner review if you want `.github/CODEOWNERS` to be enforceable.
+3. GitHub **Settings â†’ Actions â†’ General**: confirm workflows are allowed and default token permissions remain read-only. Each job requests its own specific permissions.
 4. Validate the repository secret **name** `NPM_TOKEN` is present. The value is never readable back from GitHub.
-5. Confirm the npm package name/owner and ensure its `3.4.0` version has not been published previously.
+5. Confirm the npm package name/owner and ensure its `4.0.0` version has not been published previously.
 
 See [GitHub Actions setup](GITHUB_ACTIONS_SETUP.md) for exact URLs and screenshots-free instructions.
 
@@ -79,12 +78,12 @@ See [GitHub Actions setup](GITHUB_ACTIONS_SETUP.md) for exact URLs and screensho
 ```bash
 # Update changelog and source, commit and push to the actual default branch.
 git add .
-git commit -m "release: prepare v3.4.0"
+git commit -m "release: prepare v4.0.0"
 git push origin main
 
 # Create an annotated tag *after* the commit is on the default branch.
-git tag -a v3.4.0 -m "Release v3.4.0"
-git push origin v3.4.0
+git tag -a v4.0.0 -m "Release v4.0.0"
+git push origin v4.0.0
 ```
 
 After this tag event, GitHub Actions automatically:
@@ -96,7 +95,7 @@ After this tag event, GitHub Actions automatically:
 5. Runs npm CI, lint, tests and package smoke checks without the publishing token.
 6. Creates and signs an SHA256 checksum for **one** `.tgz` release artifact.
 7. Downloads the artifact into the selected publish job, confirms checksum and injects the secret only for `npm publish`.
-8. Publishes `create-engineering-blueprint@3.4.0` with `--access public` if npm Registry authorization allows it.
+8. Publishes `create-engineering-blueprint@4.0.0` with `--access public` if npm Registry authorization allows it.
 
 An ordinary `git push origin main` **does not publish**. Only a matching annotated tag push starts release. Failed workflows cannot be used as evidence that the npm Registry accepted the package.
 
@@ -105,13 +104,13 @@ An ordinary `git push origin main` **does not publish**. Only a matching annotat
 After a green GitHub Actions release and a successful npm Registry response:
 
 ```bash
-npm view create-engineering-blueprint@3.4.0 version
+npm view create-engineering-blueprint@4.0.0 version
 npm view create-engineering-blueprint dist-tags --json
 npx create-engineering-blueprint@latest --help
-npm create engineering-blueprint@latest
+npx create-engineering-blueprint@latest setup --framework generic
 ```
 
-Run the interactive command in an empty disposable directory and inspect the resulting files. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.
+Run setup in a disposable project directory, inspect its preview, and use `--apply` only when ready to install the toolkit. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.
 
 ## 7. Upgrade to Trusted Publishing (recommended)
 
@@ -124,7 +123,7 @@ After publishing the package's first version, configure its npm **Trusted Publis
 - Environment: **leave blank** (there is no GitHub environment in this workflow)
 - Allowed action: **direct `npm publish`** (enable explicitly if npm prompts)
 
-Then set GitHub Actions repository variable `NPM_PUBLISH_METHOD=oidc`. Complete a successful OIDC publish within **2 days** of creating the trusted-publisher configuration; npm expires configurations that are not validated in that window. A new tagged release uses the OIDC job (`id-token: write`) instead of the token job. Confirm it works, then revoke and remove `NPM_TOKEN`. This is the best method for **fully unattended** publication once direct token publishing is deprecated.
+Then set GitHub Actions repository variable `NPM_PUBLISH_METHOD=oidc`. Complete a successful OIDC publish within **2 days** of creating the trusted-publisher configuration; npm expires configurations that are not validated in that window. A new tagged release uses the OIDC job (`id-token: write`) instead of the token job. Confirm it works, then revoke and remove `NPM_TOKEN`. This is the best method for **fully unattended** publication after direct token publishing is retired.
 
 If you must retain a token after that date, migrate to npm **staged publishing**. A stage-only token can upload a version with `npm stage publish`; an npm maintainer must review/approve it with 2FA. It will not automatically become public on tag push.
 

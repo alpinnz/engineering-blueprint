@@ -1,6 +1,6 @@
 # Contributing to Engineering Blueprint
 
-Engineering Blueprint is an English-first Node.js CLI that generates documentation and AI engineering instructions without changing application source code. Contributions should preserve its safety model and make the toolkit easier to maintain across frameworks and AI providers.
+Engineering Blueprint is an English-first Node.js agent toolkit for installing reusable engineering instructions, agents, skills, rules, and optional hooks into existing projects. Contributions should preserve the toolkit's preview-first safety model and keep artifacts useful across frameworks and AI clients.
 
 ## Set up the repository
 
@@ -8,15 +8,15 @@ Engineering Blueprint is an English-first Node.js CLI that generates documentati
 2. Clone or unpack the repository; it has no runtime dependencies.
 3. Run `npm ci --ignore-scripts` to install locked development tools.
 4. Run `npm run hooks:install` once per clone to enable the repository's local Git hook.
-5. Review [README](README.md), [Quickstart](QUICKSTART.md), and [Language Policy](docs/LANGUAGE_POLICY.md).
+5. Review [README](README.md), [MCP setup](mcp-server/README.md), and [Language Policy](docs/LANGUAGE_POLICY.md).
 
 ## Development workflow
 
 - Open a focused issue or pull request with a clear description, reproducible steps and expected behavior.
 - Prefer small, reviewable changes. Document architectural trade-offs and compatibility implications.
 - For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); provide the profile metadata and both framework guides.
-- For new AI tools, follow [Multi-AI Compatibility](docs/MULTI_AGENT_COMPATIBILITY.md) and [Adapter Authoring](adapters/README.md).
-- Keep the generator's default behavior preview-first. Do **not** make it overwrite manually edited or untracked project files.
+- For new agents or skills, add catalog entries and composition support under `cross-client/`.
+- Keep toolkit setup preview-first. Do **not** make it overwrite existing project files unless the user explicitly passes `--force --apply`.
 - Never make a new config option silently enable `--apply`, `--execute`, network access, package installation, or deletion.
 - Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.
 - The pre-commit hook runs `npm run precommit`; use `npm run prepublish:check` for the full release metadata and npm Registry preflight.
@@ -31,7 +31,7 @@ npm run verify
 npm run prepublish:check
 ```
 
-The CI matrix is configured for Windows, macOS, and Linux, and Node.js 22/24/26. The generator is implemented and tested in Node.js only; historical manifest compatibility is covered by Node tests. Local testing on one OS does not imply success on all platforms.
+The CI matrix is configured for Windows, macOS, and Linux, and Node.js 22/24/26. Local testing on one OS does not imply success on all platforms.
 
 ## Reporting security issues
 

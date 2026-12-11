@@ -1,8 +1,0 @@
-{
-  "id": "cline",
-  "title": "Cline",
-  "description": "Workspace .clinerules pointer to AGENTS.md.",
-  "files": {
-    "01-engineering-blueprint.md": ".clinerules/01-engineering-blueprint.md"
-  }
-}

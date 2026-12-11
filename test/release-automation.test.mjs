@@ -24,7 +24,7 @@ test('release metadata configurator computes the correct real-owner URLs without
 
 test('release check accepts configured stable annotated-tag metadata', () => {
   assert.deepEqual(
-    validateRelease(configured, { tag: 'v3.4.0', repository: 'ExampleOrg/engineering-blueprint' }),
+    validateRelease(configured, { tag: 'v4.0.0', repository: 'ExampleOrg/engineering-blueprint' }),
     [],
   );
   assert.equal(
@@ -32,7 +32,7 @@ test('release check accepts configured stable annotated-tag metadata', () => {
     'exampleorg/engineering-blueprint',
   );
   assert.deepEqual(
-    validateRelease(pkg, { tag: 'v3.4.0', repository: 'alpinnz/engineering-blueprint' }),
+    validateRelease(pkg, { tag: 'v4.0.0', repository: 'alpinnz/engineering-blueprint' }),
     [],
   );
 });
@@ -40,21 +40,21 @@ test('release check accepts configured stable annotated-tag metadata', () => {
 test('release preflight rejects invalid tag versions, repository, publication access, and private packages', () => {
   for (const [mutate, options] of [
     [(p) => p, { tag: 'v3.1.0', repository: 'ExampleOrg/engineering-blueprint' }],
-    [(p) => p, { tag: 'v3.4.0', repository: 'DifferentOrg/engineering-blueprint' }],
+    [(p) => p, { tag: 'v4.0.0', repository: 'DifferentOrg/engineering-blueprint' }],
     [
       (p) => ({ ...p, private: true }),
-      { tag: 'v3.4.0', repository: 'ExampleOrg/engineering-blueprint' },
+      { tag: 'v4.0.0', repository: 'ExampleOrg/engineering-blueprint' },
     ],
     [
       (p) => ({
         ...p,
         publishConfig: { registry: 'https://registry.example.org/', access: 'private' },
       }),
-      { tag: 'v3.4.0', repository: 'ExampleOrg/engineering-blueprint' },
+      { tag: 'v4.0.0', repository: 'ExampleOrg/engineering-blueprint' },
     ],
     [
-      (p) => ({ ...p, version: '3.4.0-rc.1' }),
-      { tag: 'v3.4.0-rc.1', repository: 'ExampleOrg/engineering-blueprint' },
+      (p) => ({ ...p, version: '4.0.0-rc.1' }),
+      { tag: 'v4.0.0-rc.1', repository: 'ExampleOrg/engineering-blueprint' },
     ],
   ]) {
     assert.ok(validateRelease(mutate(configured), options).length > 0);
@@ -87,7 +87,7 @@ test('npm release workflow triggers on pushed tags with mutually exclusive OIDC/
   assert.equal((yml.match(/npm publish "\.\/\$\{packages\[0\]\}"/g) || []).length, 2);
   assert.doesNotMatch(yml, /workflow_dispatch:/);
   const bin = read('package.json');
-  assert.ok(bin.includes('"version": "3.4.0"'));
+  assert.ok(bin.includes('"version": "4.0.0"'));
   assert.ok(fs.existsSync(path.join(root, 'package-lock.json')));
 });
 
@@ -106,9 +106,9 @@ test('docs describe repo Actions secret default, token retirement, and OIDC migr
     'January 2027',
     'Trusted Publisher',
     'repository-level',
-    'git tag -a v3.4.0',
+    'git tag -a v4.0.0',
     'npm run release:check',
-    'npm create engineering-blueprint@latest',
+    'npx create-engineering-blueprint@latest setup',
   ])
     assert.ok(publishing.includes(needle), `Missing guide detail ${needle}`);
 });

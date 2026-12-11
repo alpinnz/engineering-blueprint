@@ -1,6 +1,6 @@
 # External Engineering References
 
-This repository does **not** require an external specification generator, AI provider API, or installation of an external tool to work.
+This repository does **not** require an external specification authoring tool, AI provider API, or installation of an external tool to work.
 
 - [OpenAI Codex AGENTS.md guidance](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide): repository-specific agent instruction resolution.
 - [OpenAI guide to iterative development workflows](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex): maintaining durable context and incremental verification.

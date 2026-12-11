@@ -1,8 +1,0 @@
-{
-  "id": "windsurf",
-  "title": "Windsurf Cascade",
-  "description": "Workspace rule pointer to shared engineering policy.",
-  "files": {
-    "engineering-blueprint.md": ".windsurf/rules/engineering-blueprint.md"
-  }
-}

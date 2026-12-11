@@ -1,25 +1,5 @@
 {
   "id": "django",
   "title": "Django",
-  "description": "Python web backend with Django apps and migrations",
-  "checks": [
-    {
-      "name": "system-check",
-      "argv": ["python", "manage.py", "check"],
-      "when_file": "manage.py"
-    },
-    {
-      "name": "tests",
-      "argv": ["python", "manage.py", "test"],
-      "when_file": "manage.py"
-    }
-  ],
-  "focus": {
-    "architecture": "Review Django app boundaries, model ownership, service functions and migrations.",
-    "quality": "Test models, constraints, view permissions, serializers, query behavior and migrations.",
-    "security": "Audit Django settings, ALLOWED_HOSTS, CSRF, SQL access, authz and SECRET_KEY handling.",
-    "performance": "Measure queryset counts, indexes, request latency and celery workloads if present.",
-    "reliability": "Inspect failures, timeouts, retries, state recovery and lifecycle cleanup.",
-    "developer-experience": "Improve reproducible setup, build checks, reviewability and documentation."
-  }
+  "description": "Python web backend with Django apps and migrations"
 }
