@@ -5,7 +5,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
-examples/workspaces/
 node_modules/
 coverage/
 dist/
