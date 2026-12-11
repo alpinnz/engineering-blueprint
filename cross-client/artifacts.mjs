@@ -287,7 +287,6 @@ function addFile(files, filePath, content, kind) {
 export function composeBundle({
   framework = 'generic',
   language = '',
-  target = process.cwd(),
   clients = ['codex', 'claude'],
   include = ['instructions', 'agents', 'skills', 'rules', 'framework', 'hooks'],
   agents = Object.keys(AGENTS),
@@ -389,7 +388,6 @@ export function composeBundle({
     }
   }
   if (wants('hooks')) {
-    const targetPath = path.resolve(target);
     const mcpConfig = {
       command: 'npx',
       args: [
@@ -399,7 +397,6 @@ export function composeBundle({
         'engineering-blueprint-mcp',
       ],
       env: {
-        BLUEPRINT_TARGET: targetPath,
         BLUEPRINT_FRAMEWORK: framework,
         BLUEPRINT_LANGUAGE: language,
       },
@@ -444,7 +441,7 @@ export function composeBundle({
       addFile(
         files,
         '.codex/config.toml',
-        `[mcp_servers.engineering-blueprint]\ncommand = "npx"\nargs = ["--yes", "--package", "create-engineering-blueprint@latest", "engineering-blueprint-mcp"]\nenv = { BLUEPRINT_TARGET = ${JSON.stringify(targetPath)}, BLUEPRINT_FRAMEWORK = ${JSON.stringify(framework)}, BLUEPRINT_LANGUAGE = ${JSON.stringify(language)} }\n`,
+        `[mcp_servers.engineering-blueprint]\ncommand = "npx"\nargs = ["--yes", "--package", "create-engineering-blueprint@latest", "engineering-blueprint-mcp"]\nenv = { BLUEPRINT_FRAMEWORK = ${JSON.stringify(framework)}, BLUEPRINT_LANGUAGE = ${JSON.stringify(language)} }\n`,
         'mcp-config',
       );
       addFile(

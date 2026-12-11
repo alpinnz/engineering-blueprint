@@ -62,7 +62,6 @@ export function setupToolkit(target, options = {}) {
     ...options,
     framework,
     rules: options.rules ?? applicableRules(framework),
-    target: root,
     include,
   });
   const changes = bundle.files.map((file) => {

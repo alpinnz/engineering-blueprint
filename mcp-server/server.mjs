@@ -14,9 +14,6 @@ import {
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const RULES = path.join(ROOT, '.codex', 'rules');
 const PROTOCOL_VERSION = '2025-06-18';
-const TARGET = process.env.BLUEPRINT_TARGET
-  ? path.resolve(process.env.BLUEPRINT_TARGET)
-  : process.cwd();
 const specs = [
   {
     name: 'blueprint_list_profiles',
@@ -152,9 +149,7 @@ function result(value) {
 
 function hookGuidance() {
   const framework = process.env.BLUEPRINT_FRAMEWORK || 'generic';
-  const language =
-    process.env.BLUEPRINT_LANGUAGE ||
-    (fs.existsSync(path.join(TARGET, 'tsconfig.json')) ? 'typescript' : '');
+  const language = process.env.BLUEPRINT_LANGUAGE || '';
   return JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PostToolUse',
@@ -200,7 +195,6 @@ function execute(name, args = {}) {
           agents: args.agents,
           skills: args.skills,
           rules: args.rules,
-          target: TARGET,
         }),
       );
     case 'blueprint_hook_guidance':

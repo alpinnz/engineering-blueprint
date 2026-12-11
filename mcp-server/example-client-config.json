@@ -7,10 +7,7 @@
         "--package",
         "create-engineering-blueprint@latest",
         "engineering-blueprint-mcp"
-      ],
-      "env": {
-        "BLUEPRINT_TARGET": "/absolute/path/to/target-project"
-      }
+      ]
     }
   }
 }
