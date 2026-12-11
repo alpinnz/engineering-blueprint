@@ -8,6 +8,7 @@
 - Adds provider-neutral portable artifacts, custom-framework fallback guidance, and prompt-submit automation for supported MCP clients.
 - Organizes the toolkit core separately from the MCP adapter while keeping MCP as the package interface.
 - Separates MCP request/response handling from the stdio transport and scopes client state to a protocol instance.
+- Caches immutable profile and rule catalogs at startup to avoid repeated filesystem scans during MCP requests.
 - Restricts the published package to one MCP executable and blocks public JavaScript subpath exports.
 - Adds a small client-adapter factory to centralize portable, Codex, and Claude output formats without inheritance layers.
 - Adds read-only MCP artifact discovery and composition, with opt-in native client hooks.

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PROFILES = path.join(ROOT, 'profiles');
 
-export function getProfiles() {
+function loadProfiles() {
   return Object.fromEntries(
     fs
       .readdirSync(PROFILES)
@@ -20,4 +20,14 @@ export function getProfiles() {
         return [[id, profile]];
       }),
   );
+}
+
+const PROFILES_BY_ID = Object.freeze(
+  Object.fromEntries(
+    Object.entries(loadProfiles()).map(([id, profile]) => [id, Object.freeze(profile)]),
+  ),
+);
+
+export function getProfiles() {
+  return PROFILES_BY_ID;
 }
