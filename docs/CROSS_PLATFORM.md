@@ -1,6 +1,6 @@
 # Cross-platform MCP setup
 
-The Engineering Blueprint MCP server runs on Windows, macOS, and Linux with Node.js 22 or later. It uses stdio and has no runtime npm dependencies.
+The Engineering Blueprint MCP server runs on Windows, macOS, and Linux with Node.js 22 or later. This is a host requirement for the MCP server only; it does not constrain the repositories, languages, runtimes, frameworks, or Git providers it can guide. The server uses stdio and has no runtime npm dependencies.
 
 ## Configure with npm/npx
 

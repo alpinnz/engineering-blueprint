@@ -40,7 +40,7 @@ The npm registry's `latest` tag still points to the older 3.x package. These con
 
 ## Development and releases
 
-- Node.js 22 or later; no runtime npm dependencies.
+- MCP host requirement: Node.js 22 or later, with no runtime npm dependencies. This applies only to running the MCP server; connected repositories can use any stack supported by their own evidence.
 - From a checkout, run `npx --yes --package . engineering-blueprint-mcp` from the repository root to start the same MCP executable used by clients.
 - `npm run verify` checks formatting, syntax, and package contents.
 - `npm pack --dry-run` previews the npm package contents.

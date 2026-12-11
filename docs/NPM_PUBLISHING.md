@@ -18,7 +18,7 @@
 | GitHub secret | `NPM_TOKEN` under **Settings â†’ Secrets and variables â†’ Actions â†’ Repository Secrets** |
 | default authentication | `token` (no variable required) |
 | opt-in authentication | `oidc` (set `NPM_PUBLISH_METHOD=oidc` in GitHub Actions Variables) |
-| Node.js requirement | Node.js `>=22` for the toolkit; release runner uses Node.js 24 |
+| MCP host requirement | Node.js `>=22` to run the MCP server; release runner uses Node.js 24 |
 | npm access | Public npm Registry |
 
 MCP clients start the package with `npx --package create-engineering-blueprint engineering-blueprint-mcp`. The registry name must be available or owned by the account publishing it.

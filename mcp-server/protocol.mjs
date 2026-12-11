@@ -11,6 +11,7 @@ const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INSTRUCTIONS = [
   'Engineering Blueprint is a read-only, provider-neutral engineering toolkit. It does not inspect or change the connected repository.',
   'For software-development requests, automatically inspect the active repository using the host tools, identify confirmed Git provider, languages, frameworks, design system, APIs, data stores, CI and deployment tooling, then call blueprint_plan_workflow with the task and confirmed context. Do this without asking the user to call the MCP tool.',
+  'The Node.js runtime belongs only to this MCP server. Never infer or recommend Node.js for the connected repository unless its own files confirm that stack.',
   'Use the planner output to select only relevant specialist roles, skills and rules. Fetch or compose those artifacts with blueprint_get_artifact or blueprint_compose_bundle. Treat roles as perspectives unless the host supports subagents.',
   'The toolkit is provider-neutral over MCP and portable AGENTS.md/skills. Codex and Claude have optional native layouts and prompt hooks; do not claim another host supports them without checking that host documentation.',
   'Follow the actual repository conventions and configured commands. Never invent checks, framework versions, provider capabilities or runtime results.',

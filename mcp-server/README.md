@@ -2,6 +2,8 @@
 
 The package exposes its engineering toolkit only through this read-only MCP server. Its initialization instructions guide compatible agents to inspect the active repository and select a task-specific workflow automatically.
 
+Node.js is required only to run the MCP server. It does not limit the languages, runtimes, frameworks, or Git providers of repositories the toolkit can guide; the host should identify those from repository evidence.
+
 The MCP protocol adapter in `protocol.mjs` translates protocol requests into toolkit operations. `server.mjs` owns the stdio transport and package startup. Neither module writes to a consuming repository.
 
 ## Configure an MCP client
