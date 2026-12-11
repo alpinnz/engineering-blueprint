@@ -59,7 +59,7 @@ npm run release:check -- --tag v4.0.0 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
-`precommit` checks formatting, syntax, tests, package smoke/contents, and release metadata. `prepublish:check` additionally queries the public npm Registry with a 15-second timeout and fails if the exact version is already published or the registry cannot be reached. `release:check` validates the annotated tag's version and repository metadata without network access or secrets.
+`precommit` checks formatting, syntax, package contents, and release metadata. `prepublish:check` additionally queries the public npm Registry with a 15-second timeout and fails if the exact version is already published or the registry cannot be reached. `release:check` validates the annotated tag's version and repository metadata without network access or secrets.
 
 ## 4. GitHub security configuration
 
@@ -92,7 +92,7 @@ After this tag event, GitHub Actions automatically:
 2. Requires an annotated stable tag that resolves to the GitHub trigger SHA.
 3. Requires the tagged commit to be reachable from the default branch.
 4. Validates package version, lockfile, README, publishing configuration, and GitHub metadata.
-5. Runs npm CI, lint, tests and package smoke checks without the publishing token.
+5. Runs npm CI, formatting, syntax, and package-content checks without the publishing token.
 6. Creates and signs an SHA256 checksum for **one** `.tgz` release artifact.
 7. Downloads the artifact into the selected publish job, confirms checksum and injects the secret only for `npm publish`.
 8. Publishes `create-engineering-blueprint@4.0.0` with `--access public` if npm Registry authorization allows it.

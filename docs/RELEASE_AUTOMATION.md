@@ -16,7 +16,7 @@ Tag push v4.0.0
       v
 verify -- source identity, branch ancestry, tag, npm version, docs
       |
-      +-- npm ci, prepublish:check (format, syntax, tests, smoke, metadata, registry version)
+      +-- npm ci, prepublish:check (format, syntax, package contents, metadata, registry version)
       |
       +-- npm pack --ignore-scripts -> checksummed .tgz artifact
       |
@@ -59,7 +59,7 @@ Do not store the same token in two places unnecessarily. If an environment secre
 - Tag rulesets and default-branch protection must be configured in the GitHub UI; this archive cannot enable account policies remotely.
 - The user must have npm publish rights for the package name and an npm 2FA policy compatible with the selected method.
 - The direct-token default is for the user's existing setup and is **temporary** due to the npm January 2027 deprecation target. For sustained unattended publishing, migrate to OIDC.
-- GitHub-hosted macOS/Windows tests are described in `.github/workflows/tests.yml`. A local Ubuntu/Linux validation cannot prove those hosts have passed.
+- GitHub-hosted macOS/Windows quality checks are described in `.github/workflows/quality.yml`. A local run cannot prove those hosts have passed.
 - Published npm package names and versions are immutable. Do not use `npm unpublish` as a rollback mechanism; publish an updated patch or deprecate as appropriate.
 
 ## Related documents

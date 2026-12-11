@@ -9,7 +9,7 @@
 |---|---|---|
 | GitHub repository | `alpinnz/engineering-blueprint` | <https://github.com/alpinnz/engineering-blueprint> |
 | Release workflow | `.github/workflows/publish.yml` | Git repository |
-| Branch CI | `.github/workflows/tests.yml` | Git repository |
+| Branch quality checks | `.github/workflows/quality.yml` | Git repository |
 | npm package | `create-engineering-blueprint` | <https://www.npmjs.com/package/create-engineering-blueprint> |
 | npm Registry | `https://registry.npmjs.org/` | `package.json` `publishConfig` |
 | npm token | `NPM_TOKEN` (repository secret, not a variable) | <https://github.com/alpinnz/engineering-blueprint/settings/secrets/actions> |
@@ -24,7 +24,7 @@ The npm package name is a desired distribution identifier, **not proof of npm na
 1. Create/verify the repository under `alpinnz`; make it public if you want public source and npm provenance, subject to your release policy.
 2. Copy the contents of this repository into it, including **hidden `.github/` files** and the committed `package-lock.json`.
 3. Ensure `git remote -v` points at `https://github.com/alpinnz/engineering-blueprint.git` or your authorized SSH equivalent.
-4. Ensure `.github/workflows/tests.yml` and `publish.yml` exist on the **default branch**.
+4. Ensure `.github/workflows/quality.yml` and `publish.yml` exist on the **default branch**.
 5. In GitHub **Settings â†’ Actions â†’ General**, allow workflows to run; do not give the `GITHUB_TOKEN` general write permission. Workflows here request their own minimum permissions.
 6. Set up branch protection / repository rulesets for your default branch and `v*` tags. Protect workflow files and `package.json` with required PR reviews. `CODEOWNERS` includes `@alpinnz` as owner; require Code Owner review in the branch rule if desired.
 7. Confirm the desired npm package is still available or owned by your npm account. A public GitHub repo does not grant ownership of an npm package name.
@@ -112,7 +112,7 @@ push v4.0.0 tag (annotated)
 verify job (no npm secret)
    - GitHub repository = alpinnz/engineering-blueprint
    - tag = v4.0.0, version = 4.0.0, commit on default branch
-   - npm ci / format / syntax / tests / smoke / release metadata / npm version availability
+   - npm ci / format / syntax / package contents / release metadata / npm version availability
    - npm pack -> .tgz -> SHA256SUMS -> GitHub artifact
    |
    v

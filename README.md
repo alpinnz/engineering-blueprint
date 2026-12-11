@@ -37,7 +37,7 @@ The server does not need a project path and does not write files. Framework and 
 
 - Node.js 22 or later; no runtime npm dependencies.
 - `npm run mcp` starts the MCP server over stdio.
-- `npm run lint`, `npm test`, and `npm run smoke` validate the package.
+- `npm run verify` checks formatting, syntax, and package contents.
 - `npm pack --dry-run` previews the npm package contents.
 
 See [Contributing](CONTRIBUTING.md), [release requirements](docs/RELEASE_REQUIREMENTS.md), and [changelog](CHANGELOG.md).

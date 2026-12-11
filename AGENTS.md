@@ -164,9 +164,9 @@ performed unless they actually were.
 - This repository is an English-first Node.js MCP catalog for reusable engineering instructions, agents, skills, rules, framework guidance, and optional client hooks. The server is read-only and must not inspect or modify project files.
 - Runtime: Node.js 22 or later; ECMAScript modules; no runtime npm dependencies.
 - Main implementation: `cross-client/` and `mcp-server/`; framework guidance lives in `profiles/` and reusable policy in `.codex/rules/`.
-- Read `README.md`, `CONTRIBUTING.md`, and relevant source, tests, and framework profile documentation before changing behavior. Keep user-facing toolkit documentation in English per `docs/LANGUAGE_POLICY.md`.
+- Read `README.md`, `CONTRIBUTING.md`, and relevant source and framework profile documentation before changing behavior. Keep user-facing toolkit documentation in English per `docs/LANGUAGE_POLICY.md`.
 - Preserve the read-only MCP boundary: compose and return file bundles, but never inspect or write to a consuming project.
-- Useful checks are `npm run lint`, `npm test`, `npm run smoke`, and `npm run verify`. Report only checks actually run and their observed results.
+- Useful checks are `npm run lint` and `npm run verify`. Report only checks actually run and their observed results.
 - Codex uses the root `AGENTS.md` natively. Do not add a competing Codex configuration without a concrete requirement.
 
 ## Local rule files

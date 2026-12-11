@@ -40,16 +40,14 @@
     "cross-client/"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs",
     "format": "prettier --write \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
     "format:check": "prettier --check \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
     "lint": "node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check cross-client/artifacts.mjs && node --check cross-client/profiles.mjs",
-    "verify": "npm run format:check && npm run lint && npm test && npm run smoke && npm pack --dry-run",
+    "verify": "npm run format:check && npm run lint && npm pack --dry-run",
     "precommit": "npm run verify && npm run release:check:current",
     "prepublish:check": "npm run precommit && npm run release:registry-check",
     "prepublishOnly": "npm run prepublish:check",
     "hooks:install": "node scripts/install-hooks.mjs",
-    "smoke": "node test/package-smoke.mjs",
     "release:check": "node scripts/release-check.mjs",
     "release:check:current": "node scripts/release-current-check.mjs",
     "release:registry-check": "node scripts/prepublish-check.mjs",

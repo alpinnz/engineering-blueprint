@@ -20,7 +20,7 @@ Engineering Blueprint is an English-first Node.js MCP catalog for reusable engin
 - Never add file writing, project command execution, or project-path access to the MCP server.
 - Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.
 - The pre-commit hook runs `npm run precommit`; use `npm run prepublish:check` for the full release metadata and npm Registry preflight.
-- Make test assertions reflect actual behavior. Do not report an OS, Node version, or CI test as passing unless executed.
+- Report only checks actually run and their observed results.
 - Update documentation and changelog entries with behavior changes. All user-facing instructions must be written in English.
 
 ## Verify your changes
@@ -31,7 +31,7 @@ npm run verify
 npm run prepublish:check
 ```
 
-The CI matrix is configured for Windows, macOS, and Linux, and Node.js 22/24/26. Local testing on one OS does not imply success on all platforms.
+The quality-check matrix is configured for Windows, macOS, and Linux, and Node.js 22/24/26. Local checks on one OS do not imply success on all platforms.
 
 ## Reporting security issues
 

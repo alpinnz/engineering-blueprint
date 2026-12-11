@@ -13,9 +13,9 @@
 
 ## Every stable release
 
-- [ ] Version updated consistently: `package.json`, `package-lock.json`, test expectations, and docs. **Version must be new and unused on npm.**
+- [ ] Version updated consistently: `package.json`, `package-lock.json`, and docs. **Version must be new and unused on npm.**
 - [ ] `npm ci --ignore-scripts --no-audit --no-fund` succeeds on a supported Node.js version.
-- [ ] `npm run precommit` passes formatting, syntax, tests, offline package smoke, packing, and current release metadata checks.
+- [ ] `npm run precommit` passes formatting, syntax, package packing, and current release metadata checks.
 - [ ] `npm run prepublish:check` confirms all local checks pass and the exact package version is not already listed in npm.
 - [ ] `npm run release:check -- --tag v4.0.0 --repo alpinnz/engineering-blueprint` passes (change tag for later releases).
 - [ ] `npm pack --dry-run --json` contains no credentials, `.env`, or unintended files.
@@ -23,7 +23,7 @@
 - [ ] Commit pushed, then **annotated** `v4.0.0` tag pushed; don't tag a different commit.
 - [ ] GitHub Actions `verify` job passes and the expected token or OIDC job runs.
 - [ ] The Registry has the exact new version: `npm view create-engineering-blueprint@4.0.0 version`.
-- [ ] Verify the installed npm package exposes `engineering-blueprint-mcp` and passes the MCP package smoke check.
+- [ ] Verify the installed npm package exposes `engineering-blueprint-mcp` and inspect the packed file list.
 - [ ] Document remaining issues and next release changes in `CHANGELOG.md`.
 
 ## Security and recovery

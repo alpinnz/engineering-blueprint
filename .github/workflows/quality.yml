@@ -1,4 +1,4 @@
-name: Engineering Blueprint Cross-Platform Tests
+name: Engineering Blueprint Cross-Platform Quality Checks
 on:
   pull_request:
   push:
