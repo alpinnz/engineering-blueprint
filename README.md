@@ -31,7 +31,7 @@ Portable `AGENTS.md`, skill folders, and role cards provide the shared baseline.
 ## Catalog and authoring
 
 - [MCP server and available tools](mcp-server/README.md)
-- [Agents, skills, rules, and client artifact layout](cross-client/README.md)
+- [Library API and client artifact layout](docs/CLIENT_ARTIFACTS.md)
 - [Engineering roles and dynamic workflows](docs/ENGINEERING_WORKFLOWS.md)
 - [Framework profile authoring](docs/PROFILE_AUTHORING.md)
 - [Cross-platform MCP configuration](docs/CROSS_PLATFORM.md)

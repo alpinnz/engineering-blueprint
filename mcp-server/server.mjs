@@ -3,14 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getProfiles } from '../cross-client/profiles.mjs';
 import {
   composeBundle,
   getArtifact,
+  getProfiles,
   getPromptHookContext,
   listArtifacts,
-} from '../cross-client/artifacts.mjs';
-import { recommendWorkflow } from '../cross-client/workflows.mjs';
+  recommendWorkflow,
+} from '../src/index.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const RULES = path.join(ROOT, '.codex', 'rules');

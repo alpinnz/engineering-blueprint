@@ -44,7 +44,7 @@ export function validateRelease(packageJson, { tag, repository } = {}) {
   if (
     !Array.isArray(packageJson.files) ||
     !packageJson.files.includes('profiles/') ||
-    !packageJson.files.includes('cross-client/') ||
+    !packageJson.files.includes('src/') ||
     !packageJson.files.includes('mcp-server/')
   ) {
     errors.push('npm package files allowlist must include framework profiles and toolkit modules.');

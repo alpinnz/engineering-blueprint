@@ -13,7 +13,7 @@
 | PUB-09 | Support long-term tokenless publication | `publish-oidc` with `NPM_PUBLISH_METHOD=oidc`, npm Trusted Publisher |
 | PUB-10 | Keep developer machines OS-agnostic | Node.js MCP stdio server for Windows, macOS, Linux; shell used only inside Ubuntu Actions runner |
 | PUB-11 | Provide English-first product and release guidance | README, GITHUB_ACTIONS_SETUP, NPM_PUBLISHING, RELEASE_AUTOMATION |
-| PUB-12 | Keep MCP composition read-only and framework-aware | MCP catalog, cross-client artifacts, and framework profiles |
+| PUB-12 | Keep MCP composition read-only and framework-aware | Public library, MCP adapter, and framework profiles |
 | PUB-13 | Cross-platform quality-check matrix is configured, not falsely claimed as run | `.github/workflows/quality.yml` |
 | PUB-14 | Restrict repository metadata and release workflow edits | `.github/CODEOWNERS`; owners apply GitHub Rulesets |
 | PUB-15 | Do not publish from a PR or an ordinary branch push | Trigger is only `on.push.tags` |

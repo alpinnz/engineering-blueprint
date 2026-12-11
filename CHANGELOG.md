@@ -6,6 +6,7 @@
 - Provides shared engineering instructions, selectable agents and skills, reusable rules, and framework- and language-aware guidance.
 - Adds dynamic task workflows and specialist roles across product slicing, frontend, backend, APIs, databases, mobile, DevOps, security, performance, reliability, and quality.
 - Adds provider-neutral portable artifacts, custom-framework fallback guidance, and prompt-submit automation for supported MCP clients.
+- Separates the importable toolkit library from the MCP transport adapter and exposes a package-root API.
 - Adds read-only MCP artifact discovery and composition, with opt-in native client hooks.
 - Keeps MCP artifact discovery and bundle composition read-only; consuming clients apply reviewed files in project context.
 - Exposes the toolkit through the npm MCP executable.
