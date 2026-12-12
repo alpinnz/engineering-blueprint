@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "engineering-blueprint": {
-      "command": "npx",
-      "args": ["--yes", "--package", "engineering-blueprint@4.0.1", "engineering-blueprint-mcp"]
-    }
-  }
-}

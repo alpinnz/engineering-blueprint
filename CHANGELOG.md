@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- Routes MCP and JSON-RPC work to backend guidance, general APIs to contract guidance, explicit REST APIs to REST guidance, and path traversal to security guidance, with packaged prompt regressions.
+- Separates workflow planning, prompt context, artifact catalog, bundle composition, and MCP tools/resources/prompts into focused TypeScript modules with matching unit tests.
+- Removes duplicate MCP setup files and the one-use internal barrel, combines release metadata checks, and packages only the compiled runtime.
+- Adds a TypeScript watch command and reuses one clean step for watch and build.
+- Centralizes package asset paths so toolkit and release scripts use one runtime root.
+- Migrates the MCP server, toolkit core, release scripts, and regression tests to strict TypeScript, with a compiled executable and explicit adapter contracts.
+- Adds a host-owned project memory template to instruction bundles for reviewed context across sessions.
+- Removes unresolved framework placeholders and redundant wording from generated guidance.
+- Shares workflow signals with the prompt hook so recognized development tasks receive the same guidance.
+- Selects migration specialists and data protection phases only for the affected domains.
+- Accepts omitted tool argument objects and responds to malformed stdio JSON with a parse error.
+- Keeps explicit artifact kinds authoritative and removes duplicate paths from composed bundles.
+- Refines workflow selection so design references and ambiguous TypeScript paths do not add unrelated plan or frontend guidance.
+- Keeps framework context available without forcing workflow domains, and reports task and path selection evidence.
+- Adds regression testing guidance to implementation, debugging, and migration workflows.
+- Restores focused planner tests and exercises workflow selection through the packaged MCP smoke test.
+
 ## 4.0.1 — Rename npm package
 
 - Publishes this MCP toolkit as `engineering-blueprint`.

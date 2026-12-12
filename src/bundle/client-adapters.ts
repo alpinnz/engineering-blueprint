@@ -1,27 +1,39 @@
-const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.1';
+const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.2';
 
-/**
- * @typedef {Object} ClientFile
- * @property {string} path
- * @property {string} kind
- * @property {string} content
- */
+export type ClientName = 'portable' | 'codex' | 'claude';
 
-/**
- * @typedef {Object} ClientAdapter
- * @property {string} skillDirectory
- * @property {(context: {markDocument: (content: string) => string}) => ClientFile[]} instructionFiles
- * @property {(context: {id: string, description: string, markDocument: (content: string) => string}) => ClientFile[]} agentFiles
- * @property {() => ClientFile[]} configFiles
- * @property {(context: {framework: string, language: string}) => ClientFile[]} hookFiles
- */
+export interface ClientFile {
+  path: string;
+  kind: string;
+  content: string;
+}
 
-function createJsonFile(path, kind, value) {
+export interface ClientAdapter {
+  skillDirectory: string;
+  instructionFiles(context: { markDocument: (content: string) => string }): ClientFile[];
+  agentFiles(context: {
+    id: string;
+    description: string;
+    markDocument: (content: string) => string;
+  }): ClientFile[];
+  configFiles(): ClientFile[];
+  hookFiles(context: { framework: string; language: string }): ClientFile[];
+}
+
+function createJsonFile(path: string, kind: string, value: unknown): ClientFile {
   return { path, kind, content: `${JSON.stringify(value, null, 2)}\n` };
 }
 
-function createHookOutput(framework, language, client) {
-  const hook = {
+function createHookOutput(framework: string, language: string, client: ClientName) {
+  const hook: {
+    type: string;
+    server: string;
+    tool: string;
+    input: { task: string; framework: string; language: string; hookEventName: string };
+    timeout: number;
+    onFailure?: string;
+    statusMessage?: string;
+  } = {
     type: 'mcp_tool',
     server: 'engineering-blueprint',
     tool: 'blueprint_plan_workflow',
@@ -38,7 +50,7 @@ function createHookOutput(framework, language, client) {
   return { hooks: { UserPromptSubmit: [{ hooks: [hook] }] } };
 }
 
-function createPortableAdapter() {
+function createPortableAdapter(): ClientAdapter {
   return {
     skillDirectory: '.agents/skills',
     instructionFiles: () => [],
@@ -58,7 +70,7 @@ function createPortableAdapter() {
   };
 }
 
-function createCodexAdapter() {
+function createCodexAdapter(): ClientAdapter {
   return {
     skillDirectory: '.agents/skills',
     instructionFiles: () => [],
@@ -89,7 +101,7 @@ function createCodexAdapter() {
   };
 }
 
-function createClaudeAdapter() {
+function createClaudeAdapter(): ClientAdapter {
   return {
     skillDirectory: '.claude/skills',
     instructionFiles({ markDocument }) {
@@ -138,14 +150,13 @@ function createClaudeAdapter() {
   };
 }
 
-const CLIENT_ADAPTER_FACTORIES = {
+const CLIENT_ADAPTER_FACTORIES: Record<ClientName, () => ClientAdapter> = {
   portable: createPortableAdapter,
   codex: createCodexAdapter,
   claude: createClaudeAdapter,
 };
 
-/** @returns {ClientAdapter} */
-export function createClientAdapter(client) {
+export function createClientAdapter(client: ClientName): ClientAdapter {
   if (!Object.hasOwn(CLIENT_ADAPTER_FACTORIES, client))
     throw new Error(`Unsupported client adapter: ${String(client)}`);
   const factory = CLIENT_ADAPTER_FACTORIES[client];

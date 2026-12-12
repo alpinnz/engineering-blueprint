@@ -2,8 +2,8 @@ const DOMAIN_SIGNALS = {
   frontend:
     /\b(frontend|front-end|ui|ux|component|page|screen|react|next\.js|vue|angular|css|html|slicing|figma|accessibility|full[ -]?stack|antarmuka|tampilan|komponen|halaman)\b/i,
   backend:
-    /\b(backend|back-end|server|service|worker|queue|webhook|business logic|layanan|logika bisnis)\b/i,
-  api: /\b(api|rest|restful|graphql|openapi|endpoint|contract|pagination|idempotency|kontrak|endpoint)\b/i,
+    /\b(backend|back-end|server|service|worker|queue|webhook|mcp|json-rpc|jsonrpc|business logic|layanan|logika bisnis)\b/i,
+  api: /\b(api|rest|restful|graphql|openapi|endpoint|contract|pagination|idempotency|kontrak)\b/i,
   database:
     /\b(database|db|sql|postgres|mysql|mongodb|schema|migration|query|index|transaction|basis data|migrasi|skema|kueri|transaksi)\b/i,
   platform:
@@ -12,16 +12,46 @@ const DOMAIN_SIGNALS = {
   quality:
     /\b(test|testing|qa|quality assurance|regression|coverage|e2e|end-to-end|pengujian|uji|cakupan)\b/i,
   security:
-    /\b(security|auth|authorization|authentication|permission|secret|vulnerabilit|threat model|keamanan|otorisasi|autentikasi|izin)\b/i,
+    /\b(security|auth|authorization|authentication|permission|secret|vulnerabilit\w*|path traversal|sql injection|command injection|code injection|header injection|xss|csrf|ssrf|threat model|keamanan|otorisasi|autentikasi|izin)\b/i,
   performance:
-    /\b(performance|latency|throughput|memory|profil|optimi[sz]|scale|performa|latensi|optimasi)\b/i,
+    /\b(performance|latency|throughput|memory|profil|optimi[sz]\w*|scale|performa|latensi|optimasi)\b/i,
   reliability:
-    /\b(reliability|incident|outage|resilien|retry|timeout|observability|monitoring|logging|tracing|keandalan|insiden|pemantauan|pelacakan)\b/i,
+    /\b(reliability|incident|outage|resilien\w*|retry|timeout|observability|monitoring|logging|tracing|keandalan|insiden|pemantauan|pelacakan)\b/i,
   product:
     /\b(feature|user story|acceptance criteria|requirements|slice|slicing|figma|design|screen|workflow|fitur|kriteria penerimaan|kebutuhan|rancang|desain)\b/i,
 };
 
-const DOMAIN_PRACTICE = {
+type Domain = keyof typeof DOMAIN_SIGNALS;
+type WorkflowMode = 'implement' | 'plan' | 'review' | 'debug' | 'migrate' | 'deliver';
+
+export interface WorkflowInput {
+  task?: string;
+  changedPaths?: string[];
+  repositoryProvider?: string;
+  framework?: string;
+  language?: string;
+  hookEventName?: 'UserPromptSubmit';
+}
+
+export interface WorkflowPlan {
+  mode: WorkflowMode;
+  domains: string[];
+  selectionEvidence: {
+    mode: string;
+    modeSignal: string;
+    domains: { task: Domain[]; changedPaths: Domain[] };
+  };
+  repositoryProvider: string;
+  framework: string;
+  language: string;
+  agents: string[];
+  skills: string[];
+  rules: string[];
+  phases: string[];
+  constraints: string[];
+}
+
+const DOMAIN_PRACTICE: Record<Domain, { agents: string[]; skills: string[]; rules: string[] }> = {
   frontend: {
     agents: ['frontend-engineer'],
     skills: ['frontend-engineering', 'accessibility-review'],
@@ -34,7 +64,7 @@ const DOMAIN_PRACTICE = {
   },
   api: {
     agents: ['api-engineer'],
-    skills: ['rest-api-design'],
+    skills: ['api-contracts'],
     rules: ['backend-api', 'reliability'],
   },
   database: {
@@ -79,13 +109,14 @@ const DOMAIN_PRACTICE = {
   },
 };
 
-const WORKFLOW_PHASES = {
+const WORKFLOW_PHASES: Record<WorkflowMode, string[]> = {
   implement: [
     'Inspect repository instructions, relevant code, ownership boundaries, and existing toolchain.',
     'Confirm the smallest user-visible behavior and its acceptance conditions.',
+    'Define a focused verification plan; add or update a regression test before implementation when practical.',
     'Implement a focused vertical slice while preserving existing contracts and conventions.',
+    'Review the change from the acceptance conditions and inspect the final diff for regressions, unrelated edits, secrets, and generated artifacts.',
     'Run the narrowest configured checks that cover the changed behavior; report exact outcomes.',
-    'Review the final diff for regressions, unrelated edits, secrets, and generated artifacts.',
   ],
   plan: [
     'Inspect repository instructions, current architecture, callers, and deployment boundaries.',
@@ -102,13 +133,13 @@ const WORKFLOW_PHASES = {
   debug: [
     'Reproduce the symptom or identify the earliest available runtime evidence.',
     'Trace the violated invariant to the responsible layer before changing code.',
-    'Apply the smallest root-cause fix and consider a focused regression check when the repository supports it.',
+    'Add a focused failing regression test when practical, apply the smallest root-cause fix, and verify the regression test passes.',
     'Report evidence, root cause, fix, and checks actually completed.',
   ],
   migrate: [
-    'Map current and target contracts, data shape, callers, versions, and deployment order.',
+    'Map current and target contracts, affected callers, versions, and deployment order; inspect stored data where relevant.',
     'Plan an expand-migrate-contract sequence when compatibility or rolling deployment requires it.',
-    'Protect data with constraints, backups, bounded operations, and an explicit rollback strategy.',
+    'Define compatibility checks and add focused regression tests for affected contracts when the repository supports them.',
     'Implement only the approved migration scope and verify the actual repository checks.',
   ],
   deliver: [
@@ -119,62 +150,83 @@ const WORKFLOW_PHASES = {
   ],
 };
 
-function unique(values) {
+function unique<T>(values: T[]): T[] {
   return [...new Set(values)];
 }
 
-function taskMode(task) {
-  if (
-    /\b(review|audit|inspect|assess|find issues|code review|tinjau|audit|periksa|review kode)\b/i.test(
+function taskMode(task: string): { mode: WorkflowMode; signal: string } {
+  const implementationCommand = task.match(
+    /^\s*(?:(?:please|can you|could you|help me|tolong|bisa|mohon)\s+)?(implement|build|create|add|write|update|refactor|buat|tambahkan)\b/i,
+  );
+  if (implementationCommand)
+    return { mode: 'implement', signal: implementationCommand[1].toLowerCase() };
+
+  const explicitChangeRequest =
+    /\b(implement|build|create|add|write|fix|update|refactor|buat|tambahkan|perbaiki)\b/i.test(
       task,
-    )
-  )
-    return 'review';
-  if (
-    /\b(plan|design|propose|architecture|break down|decompose|rencana|rancang|arsitektur|uraikan|pecah)\b/i.test(
-      task,
-    )
-  )
-    return 'plan';
-  if (
-    /\b(debug|troubleshoot|diagnos|investigat|bug|broken|failing|incident|selidiki|cari penyebab|gagal|insiden|masalah)\b/i.test(
-      task,
-    )
-  )
-    return 'debug';
-  if (
-    /\b(migrat|upgrade|schema change|data conversion|cutover|migrasi|naikkan versi|perubahan skema)\b/i.test(
-      task,
-    )
-  )
-    return 'migrate';
-  if (
-    /\b(docker|container|deploy|deployment|ci\/cd|pipeline|terraform|kubernetes|release)\b/i.test(
-      task,
-    )
-  )
-    return 'deliver';
-  return 'implement';
+    );
+  const reviewSignal = task.match(
+    /\b(review|audit|inspect|assess|find issues|code review|tinjau|periksa|review kode)\b/i,
+  );
+  if (reviewSignal) return { mode: 'review', signal: reviewSignal[0].toLowerCase() };
+  const planSignal =
+    task.match(
+      /\b(plan|propose|architecture|break down|decompose|rencana|arsitektur|uraikan|pecah)\b/i,
+    ) || task.match(/^\s*(design|rancang)\b/i);
+  if (!explicitChangeRequest && planSignal)
+    return { mode: 'plan', signal: planSignal[0].trim().toLowerCase() };
+  const debugSignal = task.match(
+    /\b(debug|troubleshoot|diagnos\w*|investigat\w*|bug|broken|failing|incident|selidiki|cari penyebab|gagal|insiden|masalah)\b/i,
+  );
+  if (debugSignal) return { mode: 'debug', signal: debugSignal[0].toLowerCase() };
+  const migrationSignal = task.match(
+    /\b(migrat\w*|upgrade|schema change|data conversion|cutover|migrasi|naikkan versi|perubahan skema)\b/i,
+  );
+  if (migrationSignal) return { mode: 'migrate', signal: migrationSignal[0].toLowerCase() };
+  const deliverySignal = task.match(
+    /\b(docker|container|deploy|deployment|ci\/cd|pipeline|terraform|kubernetes|release)\b/i,
+  );
+  if (deliverySignal) return { mode: 'deliver', signal: deliverySignal[0].toLowerCase() };
+  const changeSignal = task.match(
+    /\b(implement|build|create|add|write|fix|update|refactor|buat|tambahkan|perbaiki)\b/i,
+  );
+  return { mode: 'implement', signal: changeSignal?.[0].toLowerCase() || '' };
 }
 
-function domainsFrom(task, changedPaths) {
-  const evidence = `${task}\n${changedPaths.join('\n')}`;
-  const domains = Object.entries(DOMAIN_SIGNALS)
-    .filter(([, signal]) => signal.test(evidence))
+function domainsFrom(task: string, changedPaths: string[]) {
+  const taskDomains = (Object.entries(DOMAIN_SIGNALS) as [Domain, RegExp][])
+    .filter(([, signal]) => signal.test(task))
     .map(([domain]) => domain);
+
+  const pathDomains: Domain[] = [];
 
   for (const filePath of changedPaths) {
     if (/\.(ya?ml)$|Dockerfile|docker-compose|\.tf$|helm|k8s/i.test(filePath))
-      domains.push('platform');
-    if (/\.(sql|prisma)$|migration/i.test(filePath)) domains.push('database');
-    if (/openapi|swagger|routes?|controllers?/i.test(filePath)) domains.push('api');
-    if (/\.(tsx?|jsx?|vue|svelte|css|scss|html)$/i.test(filePath)) domains.push('frontend');
+      pathDomains.push('platform');
+    if (/\.(sql|prisma)$|migration/i.test(filePath)) pathDomains.push('database');
+    if (/(^|[/\\])(api|openapi|swagger|routes?|controllers?)([/\\]|$)/i.test(filePath))
+      pathDomains.push('api');
+    if (/(^|[/\\])mcp([/\\]|$)/i.test(filePath)) pathDomains.push('backend');
+    if (/\.(tsx|jsx|vue|svelte|css|scss|html)$/i.test(filePath)) pathDomains.push('frontend');
+    if (
+      /\.(jsx?|tsx?)$/i.test(filePath) &&
+      /(^|[/\\])(components?|pages?|views?|screens?|frontend|web)([/\\]|$)/i.test(filePath)
+    )
+      pathDomains.push('frontend');
+    if (/\.component\.(ts|js)$/i.test(filePath)) pathDomains.push('frontend');
   }
-  if (/\b(full[ -]?stack)\b/i.test(evidence)) domains.push('backend', 'api');
-  return unique(domains);
+  if (/\b(full[ -]?stack)\b/i.test(task)) taskDomains.push('backend', 'api');
+
+  return {
+    domains: unique([...taskDomains, ...pathDomains]),
+    evidence: {
+      task: unique(taskDomains),
+      changedPaths: unique(pathDomains),
+    },
+  };
 }
 
-function normalizeContext(input) {
+function normalizeContext(input: WorkflowInput) {
   if (!input || typeof input !== 'object' || Array.isArray(input))
     throw new Error('Workflow context must be an object.');
   if (typeof input.task !== 'string' || !input.task.trim())
@@ -191,7 +243,7 @@ function normalizeContext(input) {
     (typeof input.repositoryProvider !== 'string' || input.repositoryProvider.length > 120)
   )
     throw new Error('repositoryProvider must be a string of at most 120 characters.');
-  for (const field of ['framework', 'language'])
+  for (const field of ['framework', 'language'] as const)
     if (
       input[field] !== undefined &&
       (typeof input[field] !== 'string' ||
@@ -199,30 +251,38 @@ function normalizeContext(input) {
         /[\r\n\0]/.test(input[field]))
     )
       throw new Error(`${field} must be a single-line string of at most 120 characters.`);
-  return { task: input.task.trim(), changedPaths: changedPaths.slice(0, 100) };
+  return {
+    task: input.task.trim(),
+    changedPaths: changedPaths.slice(0, 100),
+  };
 }
 
-export function recommendWorkflow(input = {}) {
+export function recommendWorkflow(input: WorkflowInput = {}): WorkflowPlan {
   const { task, changedPaths } = normalizeContext(input);
-  const mode = taskMode(task);
-  const domains = domainsFrom(task, changedPaths);
+  const { mode, signal: modeSignal } = taskMode(task);
+  const { domains, evidence: domainEvidence } = domainsFrom(task, changedPaths);
   const domainPractice = domains.map((domain) => DOMAIN_PRACTICE[domain]);
+  const usesRestApi =
+    /\b(rest|restful|openapi)\b/i.test(task) ||
+    changedPaths.some((filePath) => /(^|[/\\])(openapi|swagger)([/\\]|$)/i.test(filePath));
   const agents = unique([
     ...(mode === 'plan' ? ['architect'] : []),
     ...(mode === 'review' ? ['reviewer'] : []),
     ...(mode === 'debug' ? ['reliability-engineer'] : []),
-    ...(mode === 'migrate' ? ['database-engineer', 'api-engineer'] : []),
     ...(mode === 'deliver' ? ['platform-engineer'] : []),
     ...domainPractice.flatMap((practice) => practice.agents),
   ]);
   const skills = unique([
     'repository-discovery',
-    ...(mode === 'implement' ? ['implementation-planning'] : []),
+    ...(mode === 'implement' ? ['implementation-planning', 'testing-strategy'] : []),
     ...(mode === 'review' ? ['code-review'] : []),
-    ...(mode === 'debug' ? ['debugging-workflow'] : []),
-    ...(mode === 'migrate' ? ['database-changes', 'api-compatibility'] : []),
+    ...(mode === 'debug' ? ['debugging-workflow', 'testing-strategy'] : []),
+    ...(mode === 'migrate' ? ['testing-strategy'] : []),
+    ...(mode === 'migrate' && domains.includes('api') ? ['api-compatibility'] : []),
     ...(mode === 'deliver' ? ['container-and-delivery'] : []),
-    ...domainPractice.flatMap((practice) => practice.skills),
+    ...domains.flatMap((domain) =>
+      domain === 'api' && usesRestApi ? ['rest-api-design'] : DOMAIN_PRACTICE[domain].skills,
+    ),
   ]);
   const rules = unique([
     'architecture',
@@ -233,6 +293,12 @@ export function recommendWorkflow(input = {}) {
     ...domainPractice.flatMap((practice) => practice.rules),
   ]);
   const phases = [...WORKFLOW_PHASES[mode]];
+  if (mode === 'migrate' && domains.includes('database'))
+    phases.splice(
+      2,
+      0,
+      'Protect stored data with constraints, backups, bounded operations, and an explicit rollback strategy.',
+    );
   if (domains.length > 1)
     phases.splice(
       1,
@@ -243,6 +309,13 @@ export function recommendWorkflow(input = {}) {
   return {
     mode,
     domains: domains.length ? domains : ['general-software-engineering'],
+    selectionEvidence: {
+      mode: modeSignal
+        ? `Selected ${mode} from task phrase: ${modeSignal}.`
+        : 'Selected implementation because no specific task mode matched.',
+      modeSignal,
+      domains: domainEvidence,
+    },
     repositoryProvider:
       typeof input.repositoryProvider === 'string' ? input.repositoryProvider : '',
     framework: typeof input.framework === 'string' ? input.framework : '',
@@ -253,6 +326,7 @@ export function recommendWorkflow(input = {}) {
     phases,
     constraints: [
       'Discover actual repository conventions and tool availability before applying this plan.',
+      'Treat phases as a suggested sequence and adjust them to the task and repository evidence.',
       'Treat specialist roles as focused perspectives; use separate subagents only when the host supports them and the task benefits from parallel work.',
       'Do not assume a Git hosting provider, framework, runtime, CI system, or deployment platform from the user prompt alone.',
       'Use the repository provider integration available in the host for remote GitHub, Bitbucket, or other hosting operations; keep local Git behavior provider-neutral.',

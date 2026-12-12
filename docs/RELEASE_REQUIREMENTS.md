@@ -4,9 +4,9 @@
 |---|---|---|
 | PUB-01 | A pushed `vX.Y.Z` annotated tag starts publishing | `.github/workflows/publish.yml` `on.push.tags`; tag object check |
 | PUB-02 | Only the owner repository may publish | Workflow verifies `GITHUB_REPOSITORY=alpinnz/engineering-blueprint` |
-| PUB-03 | Version and tag must match | `scripts/release-check.mjs`, package.json and lockfile |
+| PUB-03 | Version and tag must match | `scripts/release-check.ts`, package.json and lockfile |
 | PUB-04 | Tag commit must belong to default branch | Git verification step and `merge-base --is-ancestor` |
-| PUB-05 | Quality validation precedes credentials | `verify` job: npm ci, formatter, syntax checks, package contents, metadata and npm version preflight |
+| PUB-05 | Quality validation precedes credentials | `verify` job: npm ci, formatter, TypeScript typecheck, unit tests, package contents, metadata and npm version preflight |
 | PUB-06 | Publish exactly the artifact validated in CI | tarball upload/download and SHA256 verification |
 | PUB-07 | Use least privilege CI permissions | `contents: read`; `id-token: write` only for opt-in OIDC job |
 | PUB-08 | Publish and legacy-deprecation credentials come from GitHub repository Actions Secret `NPM_TOKEN` | `publish-token` and `deprecate-old-package` jobs, token scoped to their respective steps |

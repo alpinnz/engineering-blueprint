@@ -2,11 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACKAGE_ROOT as root } from '../src/package-root.js';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const npmRegistry = 'https://registry.npmjs.org';
 
-export async function assertVersionCanBePublished(packageName, version, fetcher = fetch) {
+export async function assertVersionCanBePublished(
+  packageName: string,
+  version: string,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
   const registryName = packageName.startsWith('@')
     ? packageName.replace('/', '%2f')
     : encodeURIComponent(packageName);
@@ -20,7 +24,7 @@ export async function assertVersionCanBePublished(packageName, version, fetcher 
     });
   } catch (error) {
     throw new Error(
-      `Could not query npm Registry for ${packageName}@${version}: ${error.message}`,
+      `Could not query npm Registry for ${packageName}@${version}: ${error instanceof Error ? error.message : String(error)}`,
       {
         cause: error,
       },
@@ -32,7 +36,7 @@ export async function assertVersionCanBePublished(packageName, version, fetcher 
     throw new Error(`npm Registry returned HTTP ${response.status} for ${packageName}.`);
   }
 
-  const metadata = await response.json();
+  const metadata = (await response.json()) as { versions?: Record<string, unknown> };
   if (Object.hasOwn(metadata.versions ?? {}, version)) {
     throw new Error(`${packageName}@${version} already exists on npm Registry.`);
   }

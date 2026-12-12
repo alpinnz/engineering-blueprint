@@ -12,7 +12,9 @@ When an MCP client connects, the server provides instructions to:
 4. Load only the roles, skills, and rules returned by the planner. Use roles as specialist perspectives; start subagents only when the host supports them and parallel work helps.
 5. Implement in the order returned by the plan, use repository-configured checks, and report only observed results.
 
-The planner is deterministic signal matching over the user request and supplied paths. It is a useful default selector, not repository analysis or a guarantee that every relevant concern has been found. The host remains responsible for inspecting source and correcting the plan when evidence changes.
+The planner is deterministic signal matching over the user request and supplied paths. Its response includes `selectionEvidence` so the host can see which task and path signals selected the workflow domains. Framework, language, and Git provider are passed as context; their names alone do not force a workflow domain. The phases are a suggested sequence that the host adjusts to repository evidence. The host remains responsible for inspecting source and correcting the plan when evidence changes.
+
+Implementation and debugging workflows include focused regression testing when practical. Path hints supplement task wording; ambiguous JavaScript and TypeScript paths alone do not imply frontend work. Explicit MCP and JSON-RPC tasks, or paths under an `mcp/` directory, select backend guidance. General API tasks select contract guidance; explicit REST or OpenAPI tasks select REST guidance. Path traversal and security-related injection tasks select security guidance.
 
 ## Work modes
 
@@ -61,6 +63,7 @@ For a monorepo, inspect the package being changed and pass its framework and lan
 
 - **MCP-capable hosts:** receive a provider-neutral planner, artifact tools, and server instructions. Hosts that honor MCP initialization instructions can select the planner automatically; otherwise a relevant skill or host-specific hook must trigger it.
 - **Codex and Claude Code:** bundles can include their native agents and skills plus an optional `UserPromptSubmit` MCP hook. The hook sends the submitted task to the planner once per prompt and injects only a compact workflow. It does not inspect project files, run project commands, or write files.
+- **Prompt selection:** the hook uses the planner's task signals and any paths supplied by the host. Recognized development tasks receive the selected workflow; prompts without a development signal receive no added context. This heuristic can miss ambiguous requests, so the host can call the planner directly when repository evidence makes the task clear.
 - **Other hosts:** use the portable `AGENTS.md`, `.agents/skills`, role cards, and MCP artifact tools when supported. Hooks and native agent formats differ by product; there is no universal hook schema.
 - **Trust:** native hooks may require review or explicit trust by the AI host. When composing a bundle, merge hook entries with existing client configuration; do not replace user settings blindly.
 

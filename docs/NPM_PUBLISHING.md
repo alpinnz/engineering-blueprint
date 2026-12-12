@@ -1,8 +1,8 @@
-﻿# Publishing `engineering-blueprint` to npm (v4.0.1)
+# Publishing `engineering-blueprint` to npm (v4.0.2)
 
 **Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. The MCP server and guides are English-first. The Node.js MCP server runs on Windows, macOS, and Linux.
 
-> **Release flow:** This guide describes the v4.0.1 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/engineering-blueprint) for current availability.
+> **Release flow:** This guide describes the v4.0.2 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/engineering-blueprint) for current availability.
 >
 > **Security advisory (November 2026):** npm is targeting **January 2027** for removal of direct publishing with bypass-2FA granular access tokens. The included `NPM_TOKEN` route matches the current request, but **npm Trusted Publishing OIDC is the recommended long-term method**. Alternative: stage-only tokens + 2FA approval. See [npm documentation](https://docs.npmjs.com/about-access-tokens/).
 
@@ -23,7 +23,7 @@
 
 MCP clients start the package with `npx --package engineering-blueprint engineering-blueprint-mcp`. The registry name must be available or owned by the account publishing it.
 
-The v4.0.1 release migrates from `create-engineering-blueprint`. After the new package publishes successfully, a follow-up job deprecates every version of the old package and directs users to `engineering-blueprint`. This one-time deprecation step uses `NPM_TOKEN` even when package publication uses OIDC.
+The v4.0.2 release migrates from `create-engineering-blueprint`. After the new package publishes successfully, a follow-up job deprecates every version of the old package and directs users to `engineering-blueprint`. This one-time deprecation step uses `NPM_TOKEN` even when package publication uses OIDC.
 
 ## 2. GitHub Secrets â€” matching your current setup
 
@@ -57,11 +57,11 @@ npm run hooks:install # once per contributor clone
 npm run format
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v4.0.1 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.2 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
-`precommit` checks formatting, syntax, package contents, and release metadata. `prepublish:check` additionally queries the public npm Registry with a 15-second timeout and fails if the exact version is already published or the registry cannot be reached. `release:check` validates the annotated tag's version and repository metadata without network access or secrets.
+`precommit` checks formatting, TypeScript types, unit tests, package contents, and release metadata. `prepublish:check` additionally queries the public npm Registry with a 15-second timeout and fails if the exact version is already published or the registry cannot be reached. `release:check` validates the annotated tag's version and repository metadata without network access or secrets.
 
 ## 4. GitHub security configuration
 
@@ -80,12 +80,12 @@ See [GitHub Actions setup](GITHUB_ACTIONS_SETUP.md) for exact URLs and screensho
 ```bash
 # Update changelog and source, commit and push to the actual default branch.
 git add .
-git commit -m "release: prepare v4.0.1"
+git commit -m "release: prepare v4.0.2"
 git push origin main
 
 # Create an annotated tag *after* the commit is on the default branch.
-git tag -a v4.0.1 -m "Release v4.0.1"
-git push origin v4.0.1
+git tag -a v4.0.2 -m "Release v4.0.2"
+git push origin v4.0.2
 ```
 
 After this tag event, GitHub Actions automatically:
@@ -94,10 +94,10 @@ After this tag event, GitHub Actions automatically:
 2. Requires an annotated stable tag that resolves to the GitHub trigger SHA.
 3. Requires the tagged commit to be reachable from the default branch.
 4. Validates package version, lockfile, README, publishing configuration, and GitHub metadata.
-5. Runs npm CI, formatting, syntax, and package-content checks without the publishing token.
+5. Runs npm CI, formatting, TypeScript typecheck, unit tests, and package-content checks without the publishing token.
 6. Creates and signs an SHA256 checksum for **one** `.tgz` release artifact.
 7. Downloads the artifact into the selected publish job, confirms checksum and injects the secret only for `npm publish`.
-8. Publishes `engineering-blueprint@4.0.1` with `--access public` if npm Registry authorization allows it.
+8. Publishes `engineering-blueprint@4.0.2` with `--access public` if npm Registry authorization allows it.
 9. After successful publication, deprecates all `create-engineering-blueprint` versions with a migration notice.
 
 An ordinary `git push origin main` **does not publish**. Only a matching annotated tag push starts release. Failed workflows cannot be used as evidence that the npm Registry accepted the package.
@@ -107,10 +107,10 @@ An ordinary `git push origin main` **does not publish**. Only a matching annotat
 After a green GitHub Actions release and a successful npm Registry response:
 
 ```bash
-npm view engineering-blueprint@4.0.1 version
+npm view engineering-blueprint@4.0.2 version
 npm view engineering-blueprint dist-tags --json
 npm view create-engineering-blueprint@4.0.0 deprecated
-npx --yes --package engineering-blueprint@4.0.1 engineering-blueprint-mcp
+npx --yes --package engineering-blueprint@4.0.2 engineering-blueprint-mcp
 ```
 
 Configure an MCP client with the published package and verify it can call `blueprint_list_artifacts`. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.

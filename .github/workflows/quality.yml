@@ -25,3 +25,5 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run precommit
+      - name: Smoke-test packaged MCP setup for Codex and Claude
+        run: npm run mcp:smoke

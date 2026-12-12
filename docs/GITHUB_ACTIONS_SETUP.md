@@ -1,6 +1,6 @@
-﻿# GitHub Actions Setup â€” `alpinnz/engineering-blueprint`
+# GitHub Actions Setup â€” `alpinnz/engineering-blueprint`
 
-> Current release: **4.0.1**. Last documentation review: **2026-11-30**.
+> Current release: **4.0.2**. Last documentation review: **2026-11-30**.
 > This project uses **GitHub repository-level Actions secret `NPM_TOKEN`** for immediate automated npm publishing. You do **not** need an Environment Secret or a GitHub Actions variable for the default mode.
 
 ## 1. Identity and entry points
@@ -65,7 +65,7 @@ GitHub `NPM_TOKEN` is an **npm Registry token**, not a Node.js API key, GitHub P
 
 ## 4. Verify release files and package metadata
 
-`package.json` and `package-lock.json` both use version `4.0.1`. The package metadata points at:
+`package.json` and `package-lock.json` both use version `4.0.2`. The package metadata points at:
 
 ```text
 name:        engineering-blueprint
@@ -80,7 +80,7 @@ Before tagging, run on any supported OS (Windows, macOS, or Linux):
 npm ci --ignore-scripts
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v4.0.1 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.2 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
@@ -92,11 +92,11 @@ After code review and green branch CI:
 
 ```bash
 git add .
-git commit -m "release: prepare engineering blueprint v4.0.1"
+git commit -m "release: prepare engineering blueprint v4.0.2"
 git push origin main
 
-git tag -a v4.0.1 -m "Release v4.0.1"
-git push origin v4.0.1
+git tag -a v4.0.2 -m "Release v4.0.2"
+git push origin v4.0.2
 ```
 
 If no files changed, skip the commit step. Replace `main` if your actual default branch differs. **Never tag a commit before it has been merged into your default branch.** The workflow specifically checks that the tagged commit belongs to the default branch.
@@ -106,12 +106,12 @@ Only **pushing the tag** starts publishing; an ordinary commit or branch push ru
 ## 6. GitHub Actions pipeline
 
 ```text
-push v4.0.1 tag (annotated)
+push v4.0.2 tag (annotated)
    |
    v
 verify job (no npm secret)
    - GitHub repository = alpinnz/engineering-blueprint
-   - tag = v4.0.1, version = 4.0.1, commit on default branch
+   - tag = v4.0.2, version = 4.0.2, commit on default branch
    - npm ci / format / syntax / package contents / release metadata / npm version availability
    - npm pack -> .tgz -> SHA256SUMS -> GitHub artifact
    |
@@ -123,12 +123,12 @@ publish-token job (default)
    - npm publish <artifact> --access public --ignore-scripts
    |
    v
-deprecate-old-package job (v4.0.1 only)
+deprecate-old-package job (v4.0.2 only)
    - runs only after the replacement publishes successfully
    - npm deprecate create-engineering-blueprint@*
    |
    v
-npm Registry: engineering-blueprint@4.0.1
+npm Registry: engineering-blueprint@4.0.2
 Legacy package: create-engineering-blueprint (deprecated)
 ```
 
@@ -137,10 +137,10 @@ Find the run at <https://github.com/alpinnz/engineering-blueprint/actions>. The 
 ## 7. Verify the npm release
 
 ```bash
-npm view engineering-blueprint@4.0.1 version
+npm view engineering-blueprint@4.0.2 version
 npm view engineering-blueprint dist-tags --json
 npm view create-engineering-blueprint@4.0.0 deprecated
-npx --yes --package engineering-blueprint@4.0.1 engineering-blueprint-mcp
+npx --yes --package engineering-blueprint@4.0.2 engineering-blueprint-mcp
 ```
 
 Configure an MCP client with the published package and call `blueprint_list_artifacts`. Do not assume success until the Actions log and npm Registry confirm publication.

@@ -163,11 +163,11 @@ performed unless they actually were.
 
 - This repository is an English-first MCP toolkit with portable instructions, dynamic task workflows, specialist roles, skills, rules, framework guidance, and optional Codex/Claude hooks. Its server implementation uses Node.js; that host runtime must not be inferred for connected repositories. The server is read-only and must not inspect or modify project files.
 - MCP server host runtime: Node.js 22 or later; ECMAScript modules; no runtime npm dependencies. This requirement is unrelated to connected-project stacks.
-- Toolkit core and client artifact factory: `src/`; MCP request adapter: `mcp-server/protocol.mjs`; stdio transport and composition root: `mcp-server/server.mjs`; sole consumer-facing interface: the MCP executable.
+- Pure workflow selection and prompt context: `src/workflow/`; artifact catalog and curated profile loading: `src/catalog/`; bundle composition and client formats: `src/bundle/`; MCP tools, resources, prompts, protocol, and stdio transport: `src/mcp/`; compiled runtime: `dist/`; sole consumer-facing interface: the MCP executable.
 - Curated framework guidance lives in `profiles/`; reusable policy lives in `.codex/rules/`. Keep dependencies directed from MCP adapters toward the toolkit core, never from core toward MCP transport.
 - Read `README.md`, `CONTRIBUTING.md`, and relevant source and framework profile documentation before changing behavior. Keep user-facing toolkit documentation in English per `docs/LANGUAGE_POLICY.md`.
 - Preserve the read-only MCP boundary: compose and return file bundles, but never inspect or write to a consuming project.
-- Useful checks are `npm run lint` and `npm run verify`. Report only checks actually run and their observed results.
+- Useful checks are `npm run typecheck` and `npm run verify`. Report only checks actually run and their observed results.
 - Codex uses the root `AGENTS.md` natively. Do not add a competing Codex configuration without a concrete requirement.
 
 ## Local rule files

@@ -27,7 +27,7 @@ Write guidance that helps agents follow the framework's conventions, boundaries,
 
 ## 4. Verify
 
-Run `npm run lint` and inspect the composed bundle. Never use production secrets in profile fixtures.
+Run `npm run typecheck` and inspect the composed bundle. Never use production secrets in profile fixtures.
 
 ## Examples of existing profiles
 

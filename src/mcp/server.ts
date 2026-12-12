@@ -2,29 +2,32 @@
 /** Stdio transport and composition root for the Engineering Blueprint MCP server. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createMcpProtocol } from './protocol.mjs';
+import { createMcpProtocol } from './protocol.js';
+import type { McpMessage, McpResponse } from './protocol.js';
+import { PACKAGE_ROOT } from '../package-root.js';
 
-const PACKAGE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MAX_BUFFER_SIZE = 4_000_000;
 const packageMetadata = JSON.parse(
   fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8'),
 );
-const { dispatchMcpRequest } = createMcpProtocol({ serverVersion: packageMetadata.version });
+const protocol = createMcpProtocol({ serverVersion: packageMetadata.version });
 
 let inputBuffer = '';
 
-function writeResponse(response) {
+function writeResponse(response: McpResponse | null): void {
   if (response) process.stdout.write(`${JSON.stringify(response)}\n`);
 }
 
-function parseAndDispatchRequest(line) {
+function parseAndDispatchRequest(line: string): void {
   if (!line.trim()) return;
+  let message: McpMessage;
   try {
-    writeResponse(dispatchMcpRequest(JSON.parse(line)));
+    message = JSON.parse(line);
   } catch {
-    // Ignore malformed input so a broken notification cannot terminate the stdio server.
+    writeResponse({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+    return;
   }
+  writeResponse(protocol.dispatchMcpRequest(message));
 }
 
 process.stdin.setEncoding('utf8');

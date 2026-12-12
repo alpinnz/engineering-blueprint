@@ -1,10 +1,10 @@
 {
   "name": "engineering-blueprint",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Provider-neutral MCP engineering toolkit with task-aware workflows, specialist roles, skills, and hooks.",
   "type": "module",
   "bin": {
-    "engineering-blueprint-mcp": "./mcp-server/server.mjs"
+    "engineering-blueprint-mcp": "./dist/src/mcp/server.js"
   },
   "exports": {},
   "engines": {
@@ -38,25 +38,28 @@
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "LICENSE",
-    "scripts/",
     "SECURITY.md",
     ".codex/rules/",
-    "mcp-server/",
-    "src/"
+    "dist/src/"
   ],
   "scripts": {
-    "format": "prettier --write \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
-    "format:check": "prettier --check \".prettierrc.json\" \"**/*.{js,mjs,cjs,json,yml,yaml}\" \".github/**/*.yml\"",
-    "lint": "node --check scripts/release-check.mjs && node --check scripts/release-current-check.mjs && node --check scripts/prepublish-check.mjs && node --check scripts/install-hooks.mjs && node --check scripts/configure-repository.mjs && node --check scripts/release-helpers.mjs && node --check mcp-server/server.mjs && node --check mcp-server/protocol.mjs && node --check src/index.mjs && node --check src/artifacts.mjs && node --check src/client-adapters.mjs && node --check src/profiles.mjs && node --check src/workflows.mjs",
-    "verify": "npm run format:check && npm run lint && npm pack --dry-run",
-    "precommit": "npm run verify && npm run release:check:current",
-    "prepublish:check": "npm run precommit && npm run release:registry-check",
+    "format": "prettier --write \".prettierrc.json\" \"**/*.{ts,json,yml,yaml}\" \".github/**/*.yml\"",
+    "format:check": "prettier --check \".prettierrc.json\" \"**/*.{ts,json,yml,yaml}\" \".github/**/*.yml\"",
+    "clean": "node -e \"const path=require('node:path'); const output=path.resolve('dist'); if(path.dirname(output)!==process.cwd()) throw Error('Unexpected build path'); require('node:fs').rmSync(output,{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "watch": "npm run clean && tsc --watch -p tsconfig.json --preserveWatchOutput",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/*.test.js\"",
+    "mcp:smoke": "npm run build && node dist/scripts/mcp-smoke.js",
+    "verify": "npm run format:check && npm run typecheck && npm test && npm pack --dry-run",
+    "precommit": "npm run verify && node dist/scripts/release-check.js --current",
+    "prepublish:check": "npm run precommit && node dist/scripts/mcp-smoke.js && node dist/scripts/prepublish-check.js",
     "prepublishOnly": "npm run prepublish:check",
-    "hooks:install": "node scripts/install-hooks.mjs",
-    "release:check": "node scripts/release-check.mjs",
-    "release:check:current": "node scripts/release-current-check.mjs",
-    "release:registry-check": "node scripts/prepublish-check.mjs",
-    "release:configure": "node scripts/configure-repository.mjs"
+    "hooks:install": "npm run build && node dist/scripts/install-hooks.js",
+    "release:check": "npm run build && node dist/scripts/release-check.js",
+    "release:check:current": "npm run build && node dist/scripts/release-check.js --current",
+    "release:registry-check": "npm run build && node dist/scripts/prepublish-check.js",
+    "release:configure": "npm run build && node dist/scripts/configure-repository.js"
   },
   "publishConfig": {
     "access": "public",
@@ -71,6 +74,8 @@
     "url": "https://github.com/alpinnz/engineering-blueprint/issues"
   },
   "devDependencies": {
-    "prettier": "3.10.1"
+    "@types/node": "22.20.8",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
   }
 }

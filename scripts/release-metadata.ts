@@ -6,7 +6,21 @@
 export const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export const GITHUB_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
-export function normalizeGitHubRepository(url) {
+export interface ReleasePackage {
+  name?: string;
+  version?: string;
+  private?: boolean;
+  publishConfig?: { registry?: string; access?: string };
+  license?: string;
+  bin?: Record<string, string>;
+  exports?: Record<string, unknown>;
+  files?: string[];
+  repository?: string | { url?: string };
+  homepage?: string;
+  bugs?: { url?: string };
+}
+
+export function normalizeGitHubRepository(url: unknown): string | null {
   if (typeof url !== 'string') return null;
   const trimmed = url
     .replace(/^git\+/, '')
@@ -16,8 +30,11 @@ export function normalizeGitHubRepository(url) {
   return match ? match[1].toLowerCase() : null;
 }
 
-export function validateRelease(packageJson, { tag, repository } = {}) {
-  const errors = [];
+export function validateRelease(
+  packageJson: ReleasePackage | undefined,
+  { tag, repository }: { tag?: string; repository?: string } = {},
+): string[] {
+  const errors: string[] = [];
   if (!packageJson || typeof packageJson !== 'object' || Array.isArray(packageJson))
     return ['package.json is invalid.'];
   const version = packageJson.version;
@@ -52,8 +69,7 @@ export function validateRelease(packageJson, { tag, repository } = {}) {
   if (
     !Array.isArray(packageJson.files) ||
     !packageJson.files.includes('profiles/') ||
-    !packageJson.files.includes('src/') ||
-    !packageJson.files.includes('mcp-server/')
+    !packageJson.files.includes('dist/src/')
   ) {
     errors.push('npm package files allowlist must include framework profiles and toolkit modules.');
   }

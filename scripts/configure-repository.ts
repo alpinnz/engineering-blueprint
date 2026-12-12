@@ -3,11 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GITHUB_REPO } from './release-helpers.mjs';
+import { PACKAGE_ROOT as root } from '../src/package-root.js';
+import { GITHUB_REPO } from './release-metadata.js';
+import type { ReleasePackage } from './release-metadata.js';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-export function configure(pkg, repository) {
-  if (!GITHUB_REPO.test(repository || ''))
+export function configure(pkg: ReleasePackage, repository: string | null) {
+  if (typeof repository !== 'string' || !GITHUB_REPO.test(repository))
     throw Error('Use --repo OWNER/REPO (for example acme/engineering-blueprint).');
   const url = `https://github.com/${repository}`;
   return {
@@ -17,7 +18,7 @@ export function configure(pkg, repository) {
     bugs: { url: `${url}/issues` },
   };
 }
-export function main(argv = process.argv.slice(2)) {
+export function main(argv: string[] = process.argv.slice(2)): number {
   try {
     let repository = null,
       apply = false;
@@ -39,7 +40,7 @@ export function main(argv = process.argv.slice(2)) {
     } else console.log('Preview only. Run again with --apply to update package.json.');
     return 0;
   } catch (e) {
-    console.error(`CONFIGURATION FAILED: ${e.message}`);
+    console.error(`CONFIGURATION FAILED: ${e instanceof Error ? e.message : String(e)}`);
     return 1;
   }
 }

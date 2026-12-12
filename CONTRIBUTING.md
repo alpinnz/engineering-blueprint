@@ -8,17 +8,18 @@ Engineering Blueprint is an English-first Node.js MCP toolkit for provider-neutr
 2. Clone or unpack the repository; it has no runtime dependencies.
 3. Run `npm ci --ignore-scripts` to install locked development tools.
 4. Run `npm run hooks:install` once per clone to enable the repository's local Git hook.
-5. Review [README](README.md), [MCP setup](mcp-server/README.md), and [Language Policy](docs/LANGUAGE_POLICY.md).
+5. Review [README](README.md), [MCP setup](docs/MCP_SERVER.md), and [Language Policy](docs/LANGUAGE_POLICY.md).
 
 ## Development workflow
 
 - Open a focused issue or pull request with a clear description, reproducible steps and expected behavior.
 - Prefer small, reviewable changes. Document architectural trade-offs and compatibility implications.
 - For new framework profiles, follow [Profile Authoring](docs/PROFILE_AUTHORING.md); add profile metadata and a focused `FRAMEWORK_GUIDE.md`.
-- For roles, skills, or task workflows, update the library catalog and planner under `src/`; keep host-specific formats in `src/client-adapters.mjs`.
+- For task selection and prompt context, edit `src/workflow/`. For roles, skills, rules, and profiles, edit `src/catalog/`. Keep bundle composition and client formats in `src/bundle/`, and MCP tools, resources, prompts, protocol, and transport in `src/mcp/`.
 - Keep the MCP server read-only. It may return proposed paths and contents but must not inspect or modify the consuming project.
 - Never add file writing, project command execution, or project-path access to the MCP server.
-- Run `npm run format` to apply the configured JavaScript, JSON, and YAML formatting before committing.
+- Run `npm run format` to apply the configured TypeScript, JSON, and YAML formatting before committing.
+- Run `npm run watch` during source development, or `npm run build` for a clean one-time compile. Both write to `dist/`; the npm package includes only the compiled runtime under `dist/src/`.
 - The pre-commit hook runs `npm run precommit`; use `npm run prepublish:check` for the full release metadata and npm Registry preflight.
 - Report only checks actually run and their observed results.
 - Update documentation and changelog entries with behavior changes. All user-facing instructions must be written in English.
@@ -27,11 +28,13 @@ Engineering Blueprint is an English-first Node.js MCP toolkit for provider-neutr
 
 ```sh
 npm run format:check
+npm test
 npm run verify
+npm run mcp:smoke
 npm run prepublish:check
 ```
 
-The quality-check matrix is configured for Windows, macOS, and Linux, and Node.js 22/24/26. Local checks on one OS do not imply success on all platforms.
+The quality-check matrix runs on Windows, macOS, and Linux with Node.js 22/24/26. `npm run verify` includes focused workflow regression tests. The matrix also installs the packed npm artifact into a temporary directory, starts its MCP server, and checks the Codex and Claude client setup bundles. Local checks on one OS do not imply success on all platforms.
 
 ## Reporting security issues
 

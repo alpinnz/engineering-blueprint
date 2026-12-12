@@ -35,6 +35,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Install locked development tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate GitHub origin, auth mode, tag and release metadata
         shell: bash
         run: |
@@ -59,11 +61,9 @@ jobs:
             echo 'Release tag must point to a commit on the default branch.' >&2
             exit 1
           fi
-          node scripts/release-check.mjs --tag "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+          npm run release:check -- --tag "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
       - name: Install dependencies and run pre-publish checks
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run prepublish:check
+        run: npm run prepublish:check
       - name: Pack exactly the validated source and generate checksum
         shell: bash
         run: |

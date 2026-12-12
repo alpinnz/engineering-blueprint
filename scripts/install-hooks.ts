@@ -2,11 +2,9 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { PACKAGE_ROOT as root } from '../src/package-root.js';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-
-function normalizePath(value) {
+function normalizePath(value: string): string {
   const resolvedPath = path.resolve(value);
   return process.platform === 'win32' ? resolvedPath.toLowerCase() : resolvedPath;
 }
@@ -35,6 +33,8 @@ function installPreCommitHook() {
 try {
   installPreCommitHook();
 } catch (error) {
-  console.error(`Hook installation failed: ${error.message}`);
+  console.error(
+    `Hook installation failed: ${error instanceof Error ? error.message : String(error)}`,
+  );
   process.exitCode = 1;
 }
