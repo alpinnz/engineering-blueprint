@@ -16,7 +16,7 @@ The MCP protocol adapter in `protocol.mjs` translates protocol requests into too
       "args": [
         "--yes",
         "--package",
-        "github:alpinnz/engineering-blueprint#master",
+        "engineering-blueprint@4.0.1",
         "engineering-blueprint-mcp"
       ]
     }
@@ -24,7 +24,7 @@ The MCP protocol adapter in `protocol.mjs` translates protocol requests into too
 }
 ```
 
-The repository currently uses an npm Git package spec because the registry's `latest` tag still points to the older 3.x package. After 4.x is published, pin its reviewed npm version for reproducible team configuration. The configuration needs no project path or project-specific file access.
+The published package is `engineering-blueprint@4.0.1`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
 
 ## Run from a checkout
 

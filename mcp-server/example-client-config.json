@@ -2,12 +2,7 @@
   "mcpServers": {
     "engineering-blueprint": {
       "command": "npx",
-      "args": [
-        "--yes",
-        "--package",
-        "github:alpinnz/engineering-blueprint#master",
-        "engineering-blueprint-mcp"
-      ]
+      "args": ["--yes", "--package", "engineering-blueprint@4.0.1", "engineering-blueprint-mcp"]
     }
   }
 }

@@ -100,7 +100,7 @@ jobs:
         with:
           name: npm-release-package
           path: dist
-      - name: Verify checksum and publish with npm secret
+      - name: Verify checksum and publish renamed package
         shell: bash
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -154,3 +154,27 @@ jobs:
             exit 1
           fi
           npm publish "./${packages[0]}" --access public --ignore-scripts --tag latest
+
+  deprecate-old-package:
+    name: Deprecate renamed npm package
+    needs: [verify, publish-token, publish-oidc]
+    if: ${{ always() && github.ref == 'refs/tags/v4.0.1' && needs.verify.result == 'success' && (needs.publish-token.result == 'success' || needs.publish-oidc.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Deprecate every version of the previous package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
+            echo 'Missing NPM_TOKEN: deprecating the previous package requires npm write access.' >&2
+            exit 1
+          fi
+          npm deprecate 'create-engineering-blueprint@*' 'Renamed to engineering-blueprint. Install engineering-blueprint instead.'

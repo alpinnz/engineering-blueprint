@@ -1,4 +1,4 @@
-const MCP_PACKAGE_SPEC = 'github:alpinnz/engineering-blueprint#master';
+const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.1';
 
 /**
  * @typedef {Object} ClientFile

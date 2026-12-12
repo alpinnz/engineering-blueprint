@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.1 — Rename npm package
+
+- Publishes this MCP toolkit as `engineering-blueprint`.
+- Deprecates `create-engineering-blueprint` after the new package is published, with migration guidance.
+
 ## 4.0.0 — Cross-client agent toolkit
 
 - Makes the npm MCP server the package's only consumer-facing interface.

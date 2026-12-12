@@ -3,7 +3,7 @@
 ## Contract
 
 - **Source:** `alpinnz/engineering-blueprint`.
-- **Package:** `create-engineering-blueprint`.
+- **Package:** `engineering-blueprint`.
 - **Entry point:** `.github/workflows/publish.yml`.
 - **Release trigger:** pushed *annotated* stable `vMAJOR.MINOR.PATCH` tag on default-branch commit.
 - **Default authentication:** `secrets.NPM_TOKEN` from **GitHub Repository Actions Secrets**. No GitHub Environment or variable is needed.
@@ -11,7 +11,7 @@
 - **Not a publishing trigger:** ordinary branch push or pull request.
 
 ```text
-Tag push v4.0.0
+Tag push v4.0.1
       |
       v
 verify -- source identity, branch ancestry, tag, npm version, docs
@@ -32,16 +32,20 @@ publish-token (default)   publish-oidc (opt-in)
               npm publish .tgz
                     |
                     v
-       create-engineering-blueprint@4.0.0
+       engineering-blueprint@4.0.1
+                    |
+                    v
+       deprecate create-engineering-blueprint
 ```
 
 ## Protection boundaries
 
 1. **Verify job:** `permissions: contents: read`, no npm publishing credentials. Checks strict owner/repo, real annotated tag object, tagged commit matches GitHub event SHA, default branch ancestry, `package.json` metadata and lockfile, and runs quality checks.
 2. **Artifact:** exactly one tarball from the verified commit; SHA256 stored alongside it, checked again before publish.
-3. **Publishing jobs:** conditionally exclusive; only the token path receives `NODE_AUTH_TOKEN` from the repository secret, scoped to the `npm publish` step. OIDC path has `id-token: write` but no npm secret.
-4. **Tamper resistance:** no unreviewed pull request is executed in a secret-bearing job. The publisher invokes `npm publish <tarball> --ignore-scripts` so no package lifecycle scripts execute in the authenticated step.
-5. **Concurrency:** per-tag release workflow prevents overlapping releases of the same tag, but a successful npm version can never be published again; investigate a failed retry rather than rewriting the version.
+3. **Publishing jobs:** conditionally exclusive; the selected token or OIDC path publishes the verified artifact.
+4. **Legacy migration:** only after v4.0.1 publishes successfully, a separate job uses `NPM_TOKEN` to deprecate all `create-engineering-blueprint` versions, including when the publish job used OIDC. The token needs access to both package names.
+5. **Tamper resistance:** no unreviewed pull request is executed in a secret-bearing job. The publisher invokes `npm publish <tarball> --ignore-scripts`; the deprecation job runs only for the fixed migration tag.
+6. **Concurrency:** per-tag release workflow prevents overlapping releases of the same tag, but a successful npm version can never be published again; investigate a failed retry rather than rewriting the version.
 
 ## Configuration matrix
 

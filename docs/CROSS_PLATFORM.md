@@ -14,7 +14,7 @@ Use the same MCP configuration on each operating system:
       "args": [
         "--yes",
         "--package",
-        "github:alpinnz/engineering-blueprint#master",
+        "engineering-blueprint@4.0.1",
         "engineering-blueprint-mcp"
       ]
     }
@@ -22,7 +22,7 @@ Use the same MCP configuration on each operating system:
 }
 ```
 
-The npm registry's `latest` tag currently points to the older 3.x package, so the example uses the repository package spec until 4.x is published. Then pin the reviewed 4.x npm version for repeatable setups. The server does not require a target path; the coding agent inspects the active package and passes confirmed framework, language, changed paths, and Git provider context to the planner.
+The npm package is `engineering-blueprint@4.0.1`; pin this reviewed version for repeatable setups. The previous `create-engineering-blueprint` package is deprecated. The server does not require a target path; the coding agent inspects the active package and passes confirmed framework, language, changed paths, and Git provider context to the planner.
 
 The toolkit is provider-neutral for GitHub, Bitbucket, GitLab, and other repositories. Remote issue, pull request, and pipeline operations require the matching provider integration and permission in the AI host; this package does not call hosting APIs.
 
