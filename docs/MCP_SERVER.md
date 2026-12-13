@@ -40,6 +40,8 @@ For a client pointed at a source checkout, keep the same npm/npx interface and u
 
 ## Available tools
 
+- `blueprint_plan_docs`: propose documentation initialization, review, or audit from host-supplied document inventory and content. See [Documentation Workflow](DOCUMENTATION_WORKFLOW.md).
+- `blueprint_plan_bundle_upgrade`: compare a desired toolkit bundle with host-supplied files and return reviewable create, unchanged, and conflict operations. See [Bundle upgrade guidance](CLIENT_ARTIFACTS.md#review-a-bundle-upgrade).
 - `blueprint_plan_workflow`: select task mode, engineering areas, specialist perspectives, skills, rules, and ordered workflow phases. Pass repository facts discovered by the host; the server never scans the project.
 - `blueprint_list_artifacts`: discover instructions, roles, skills, rules, framework guides, and hooks.
 - `blueprint_get_artifact` with `id: "project-memory"` and `kind: "instructions"` returns the project memory template. Instruction bundles also include it for host-owned, reviewable context across sessions.
@@ -47,7 +49,15 @@ For a client pointed at a source checkout, keep the same npm/npx interface and u
 - `blueprint_compose_bundle`: return portable or client-specific file paths and contents without writing them.
 - `blueprint_list_profiles`, `blueprint_list_rules`, `blueprint_get_rule`, and `blueprint_get_framework_guide`: inspect framework and policy sources. Unknown framework names receive generic evidence-first guidance.
 
-Tools with optional inputs accept calls without an `arguments` object. Malformed JSON sent to the stdio server receives a JSON-RPC parse error, and the server continues accepting subsequent requests.
+Tools with optional inputs accept calls without an `arguments` object. Malformed JSON receives a JSON-RPC parse error, and an oversized line receives an invalid-request error. The stdio server continues accepting subsequent lines. Invalid JSON-RPC request shapes receive protocol errors; valid notifications without an `id` receive no response.
+
+Planner tools return machine-readable `structuredContent` alongside the existing JSON text content. Their tool definitions advertise `outputSchema` so capable clients can validate the result. Text remains available for older clients.
+
+The MCP boundary checks arguments against the schema subset used by this toolkit and checks structured results against advertised output schemas before returning them. Unsupported schema keywords fail during server startup so a future definition cannot silently bypass validation. For large bundles, request `detail: "summary"` and then fetch selected `paths` in full; see [Client Artifacts](CLIENT_ARTIFACTS.md#fetch-a-focused-bundle).
+
+Run `npm run mcp:interop` from a checkout for independent legacy and modern protocol checks with the pinned MCP Inspector CLI. This optional check downloads the Inspector package; `npm run mcp:smoke` remains the packaged local smoke test.
+
+The stdio adapter keeps legacy `initialize` negotiation at `2025-06-18`. It also accepts the `2026-07-28` per-request metadata form for its implemented tools, resources, and prompts, supports `server/discover`, and returns an unsupported-version error for other per-request versions. This does not add HTTP transport or MCP extensions.
 
 Example: for “implement a React + TypeScript screen from this design,” the planner selects product and frontend perspectives, feature-slicing and accessibility skills, and frontend rules. For an unlisted framework it tells the coding agent to verify the actual project and official framework documentation.
 

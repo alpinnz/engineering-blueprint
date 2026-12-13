@@ -2,8 +2,19 @@
 
 ## Unreleased
 
-## 4.0.3 - Workflow planner tuning
+## 4.0.3 - Documentation and MCP interoperability
 
+- Keeps stdio framing bounded per request, reports oversized frames, and resumes on the next line; malformed JSON-RPC request shapes now receive protocol errors.
+- Validates MCP tool arguments and advertised structured outputs at runtime, and rejects unsupported schema keywords.
+- Adds focused bundle summaries and path selection, reducing the default portable bundle's measured JSON result from about 44 KiB to 6 KiB when summary is requested.
+- Adds a pinned MCP Inspector interoperability check for legacy and modern tools, resources, and prompts.
+- Maps host-supplied changed paths to documentation review suggestions and adds draft PRD, NFR, ADR, and runbook templates.
+- Adds a hash manifest to composed bundles and uses an optional baseline to distinguish toolkit changes from user edits and conflicts.
+- Provides structured planner results and output schemas while retaining readable text results.
+- Adds a read-only bundle upgrade plan with content hashes and explicit review for changed files.
+- Maps host-supplied documentation references to required evidence without claiming verification.
+- Accepts MCP `2026-07-28` discovery and per-request metadata for the existing stdio capabilities while retaining the legacy initialize handshake.
+- Adds a read-only documentation planner for draft initialization, review, and audit from host-supplied evidence while preserving existing files.
 - Selects implementation for explicit review-and-fix requests while keeping review-only prompts in review mode.
 - Avoids irrelevant database, quality, API, and web-only frontend guidance when task wording or framework routes do not support it.
 - Improves English and Indonesian migration, retry, performance, and accounting task selection.

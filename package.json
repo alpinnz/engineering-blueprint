@@ -51,6 +51,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "mcp:smoke": "npm run build && node dist/scripts/mcp-smoke.js",
+    "mcp:interop": "npm run build && node dist/scripts/mcp-interop.js",
     "verify": "npm run format:check && npm run typecheck && npm test && npm pack --dry-run",
     "precommit": "npm run verify && node dist/scripts/release-check.js --current",
     "prepublish:check": "npm run precommit && node dist/scripts/mcp-smoke.js && node dist/scripts/prepublish-check.js",

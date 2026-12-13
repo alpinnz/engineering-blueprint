@@ -31,10 +31,13 @@ npm run format:check
 npm test
 npm run verify
 npm run mcp:smoke
+npm run mcp:interop
 npm run prepublish:check
 ```
 
 The quality-check matrix runs on Windows, macOS, and Linux with Node.js 22/24/26. `npm run verify` includes focused workflow regression tests. The matrix also installs the packed npm artifact into a temporary directory, starts its MCP server, and checks the Codex and Claude client setup bundles. Local checks on one OS do not imply success on all platforms.
+
+`npm run mcp:interop` uses a pinned MCP Inspector CLI package and requires network access on a fresh machine. It checks tools, resources, and prompts with independent legacy and modern MCP clients.
 
 ## Reporting security issues
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getArtifact, listArtifacts } from '../src/catalog/artifact-catalog.js';
-import { composeBundle } from '../src/bundle/compose-bundle.js';
+import { composeBundle, summarizeBundle } from '../src/bundle/compose-bundle.js';
+import { callTool } from '../src/mcp/tools.js';
 
 test('bundle paths stay unique when selections repeat', () => {
   const bundle = composeBundle({
@@ -41,4 +42,32 @@ test('instructions expose reviewable project memory across client bundles', () =
     assert.match(files.get('AGENTS.md') || '', /Read docs\/ENGINEERING_MEMORY\.md/);
     assert.match(files.get('docs/ENGINEERING_MEMORY.md') || '', /## Stable project context/);
   }
+});
+
+test('bundle manifest fingerprints each proposed file', () => {
+  const bundle = composeBundle({ include: ['instructions'], clients: ['portable'] });
+  assert.equal(bundle.manifest.version, 1);
+  assert.deepEqual(
+    bundle.manifest.files.map(({ path }) => path),
+    bundle.files.map(({ path }) => path),
+  );
+  assert.ok(bundle.manifest.files.every(({ sha256 }) => /^[a-f0-9]{64}$/.test(sha256)));
+});
+
+test('summary bundle is smaller and selected paths can be fetched in full', () => {
+  const full = composeBundle();
+  const summary = summarizeBundle(full);
+  assert.ok(JSON.stringify(summary).length < JSON.stringify(full).length / 2);
+  assert.equal('content' in summary.files[0], false);
+  const chosenPath = full.files[0].path;
+  const selected = composeBundle({ paths: [chosenPath] });
+  assert.deepEqual(
+    selected.files.map(({ path }) => path),
+    [chosenPath],
+  );
+  assert.equal(selected.files[0].content, full.files[0].content);
+  assert.throws(() => composeBundle({ paths: ['../missing'] }), /must exist/);
+
+  const toolResult = callTool('blueprint_compose_bundle', { detail: 'summary' }, 'portable');
+  assert.equal('content' in (toolResult.structuredContent as { files: object[] }).files[0], false);
 });

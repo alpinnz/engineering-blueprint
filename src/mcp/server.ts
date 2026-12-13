@@ -13,6 +13,8 @@ const packageMetadata = JSON.parse(
 const protocol = createMcpProtocol({ serverVersion: packageMetadata.version });
 
 let inputBuffer = '';
+let inputBufferBytes = 0;
+let discardingOversizedLine = false;
 
 function writeResponse(response: McpResponse | null): void {
   if (response) process.stdout.write(`${JSON.stringify(response)}\n`);
@@ -32,16 +34,30 @@ function parseAndDispatchRequest(line: string): void {
 
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => {
-  inputBuffer += chunk;
-  if (inputBuffer.length > MAX_BUFFER_SIZE) {
+  let start = 0;
+  while (start < chunk.length) {
+    const newlineIndex = chunk.indexOf('\n', start);
+    const end = newlineIndex < 0 ? chunk.length : newlineIndex;
+    if (!discardingOversizedLine) {
+      const segment = chunk.slice(start, end);
+      inputBufferBytes += Buffer.byteLength(segment, 'utf8');
+      if (inputBufferBytes > MAX_BUFFER_SIZE) {
+        inputBuffer = '';
+        discardingOversizedLine = true;
+        writeResponse({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32600, message: 'Request exceeds size limit' },
+        });
+      } else {
+        inputBuffer += segment;
+      }
+    }
+    if (newlineIndex < 0) break;
+    if (!discardingOversizedLine) parseAndDispatchRequest(inputBuffer);
     inputBuffer = '';
-    return;
-  }
-
-  let newlineIndex;
-  while ((newlineIndex = inputBuffer.indexOf('\n')) >= 0) {
-    const line = inputBuffer.slice(0, newlineIndex);
-    inputBuffer = inputBuffer.slice(newlineIndex + 1);
-    parseAndDispatchRequest(line);
+    inputBufferBytes = 0;
+    discardingOversizedLine = false;
+    start = newlineIndex + 1;
   }
 });

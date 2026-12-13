@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   getAgentDescription,
   getArtifact,
@@ -17,6 +18,7 @@ export interface BundleOptions {
   agents?: string[];
   skills?: string[];
   rules?: string[];
+  paths?: string[];
 }
 
 export interface Bundle {
@@ -24,6 +26,16 @@ export interface Bundle {
   language: string;
   clients: ClientName[];
   files: ClientFile[];
+  manifest: BundleManifest;
+}
+
+export interface BundleManifest {
+  version: 1;
+  files: { path: string; sha256: string }[];
+}
+
+export function contentHash(content: string): string {
+  return createHash('sha256').update(content).digest('hex');
 }
 
 function addFile(files: ClientFile[], filePath: string, content: string, kind: string): void {
@@ -38,6 +50,7 @@ export function composeBundle({
   agents = ['architect', 'reviewer', 'security'],
   skills = ['repository-discovery', 'implementation-planning', 'code-style'],
   rules = recommendedRules(framework),
+  paths,
 }: BundleOptions = {}): Bundle {
   validateArtifactContext(framework, language);
   if (
@@ -124,5 +137,40 @@ export function composeBundle({
     for (const adapter of clientAdapters)
       files.push(...adapter.configFiles(), ...adapter.hookFiles(hookContext));
   }
-  return { framework, language, clients: selectedClients, files };
+  if (
+    paths !== undefined &&
+    (!Array.isArray(paths) ||
+      paths.length > 500 ||
+      paths.some(
+        (filePath) => typeof filePath !== 'string' || !files.some((file) => file.path === filePath),
+      ))
+  )
+    throw new Error('Requested bundle paths must exist in the selected bundle.');
+  const selectedFiles =
+    paths === undefined ? files : files.filter((file) => paths.includes(file.path));
+  return {
+    framework,
+    language,
+    clients: selectedClients,
+    files: selectedFiles,
+    manifest: {
+      version: 1,
+      files: selectedFiles.map((file) => ({ path: file.path, sha256: contentHash(file.content) })),
+    },
+  };
+}
+
+export function summarizeBundle(bundle: Bundle) {
+  return {
+    framework: bundle.framework,
+    language: bundle.language,
+    clients: bundle.clients,
+    files: bundle.files.map((file) => ({
+      path: file.path,
+      kind: file.kind,
+      bytes: Buffer.byteLength(file.content, 'utf8'),
+      sha256: contentHash(file.content),
+    })),
+    manifest: bundle.manifest,
+  };
 }

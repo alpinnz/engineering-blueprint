@@ -4,11 +4,23 @@ import {
   listArtifacts,
   requireArtifactId,
 } from '../catalog/artifact-catalog.js';
-import { composeBundle } from '../bundle/compose-bundle.js';
+import { composeBundle, summarizeBundle } from '../bundle/compose-bundle.js';
+import type { BundleManifest } from '../bundle/compose-bundle.js';
+import { planBundleUpgrade } from '../bundle/plan-bundle-upgrade.js';
+import type { ExistingBundleFile } from '../bundle/plan-bundle-upgrade.js';
 import { getPromptHookContext } from '../workflow/prompt-context.js';
 import { recommendWorkflow } from '../workflow/plan-workflow.js';
 import type { ClientName } from '../bundle/client-adapters.js';
 import type { WorkflowInput } from '../workflow/plan-workflow.js';
+import { assertSupportedSchema, validateSchema } from './schema-validation.js';
+import type { ToolSchema } from './schema-validation.js';
+import { planDocumentation } from '../docs/plan-documentation.js';
+import type {
+  DocumentationAction,
+  DocumentationTopic,
+  ExistingDocument,
+  DocumentationEvidence,
+} from '../docs/plan-documentation.js';
 
 export interface ToolArgs extends WorkflowInput {
   name?: string;
@@ -21,9 +33,159 @@ export interface ToolArgs extends WorkflowInput {
   rules?: string[];
   scope?: string;
   client?: string;
+  action?: DocumentationAction;
+  topics?: DocumentationTopic[];
+  documents?: ExistingDocument[];
+  evidence?: DocumentationEvidence[];
+  existingFiles?: ExistingBundleFile[];
+  inventoryComplete?: boolean;
+  baseline?: BundleManifest;
+  detail?: 'full' | 'summary';
+  paths?: string[];
 }
 
 export const TOOL_DEFINITIONS = [
+  {
+    name: 'blueprint_plan_docs',
+    description:
+      'Plan documentation initialization, review, or audit from host-supplied inventory and content. Returns proposals only; never reads or writes a consuming repository.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['init', 'update', 'audit'] },
+        topics: {
+          type: 'array',
+          items: {
+            type: 'string',
+            enum: [
+              'overview',
+              'architecture',
+              'quality',
+              'api',
+              'database',
+              'deployment',
+              'prd',
+              'nfr',
+              'adr',
+              'runbook',
+            ],
+          },
+          maxItems: 10,
+        },
+        changedPaths: { type: 'array', items: { type: 'string' }, maxItems: 100 },
+        documents: {
+          type: 'array',
+          maxItems: 100,
+          items: {
+            type: 'object',
+            properties: {
+              path: { type: 'string' },
+              content: { type: 'string', maxLength: 100000 },
+            },
+            required: ['path'],
+            additionalProperties: false,
+          },
+        },
+        evidence: {
+          type: 'array',
+          maxItems: 100,
+          items: {
+            type: 'object',
+            properties: {
+              documentPath: { type: 'string' },
+              requirement: { type: 'string' },
+              source: { type: 'string' },
+            },
+            required: ['documentPath', 'requirement', 'source'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string' },
+        files: { type: 'array' },
+        impactedDocuments: { type: 'array' },
+        guidance: { type: 'string' },
+      },
+      required: ['action', 'files', 'impactedDocuments', 'guidance'],
+    },
+  },
+  {
+    name: 'blueprint_plan_bundle_upgrade',
+    description:
+      'Compare a proposed agent toolkit bundle with host-supplied files. Return create, unchanged, and review operations without writing files.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        framework: { type: 'string' },
+        language: { type: 'string' },
+        clients: {
+          type: 'array',
+          items: { type: 'string', enum: ['portable', 'codex', 'claude'] },
+        },
+        include: {
+          type: 'array',
+          items: {
+            type: 'string',
+            enum: ['instructions', 'agents', 'skills', 'rules', 'framework', 'hooks'],
+          },
+        },
+        agents: { type: 'array', items: { type: 'string' } },
+        skills: { type: 'array', items: { type: 'string' } },
+        rules: { type: 'array', items: { type: 'string' } },
+        existingFiles: {
+          type: 'array',
+          maxItems: 500,
+          items: {
+            type: 'object',
+            properties: {
+              path: { type: 'string' },
+              content: { type: 'string', maxLength: 250000 },
+            },
+            required: ['path'],
+            additionalProperties: false,
+          },
+        },
+        inventoryComplete: { type: 'boolean' },
+        detail: { type: 'string', enum: ['full', 'summary'] },
+        paths: { type: 'array', items: { type: 'string' }, maxItems: 500 },
+        baseline: {
+          type: 'object',
+          properties: {
+            version: { type: 'integer', const: 1 },
+            files: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: { path: { type: 'string' }, sha256: { type: 'string' } },
+                required: ['path', 'sha256'],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ['version', 'files'],
+          additionalProperties: false,
+        },
+      },
+      required: ['existingFiles'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        clients: { type: 'array' },
+        files: { type: 'array' },
+        preservedPaths: { type: 'array' },
+        guidance: { type: 'string' },
+      },
+      required: ['clients', 'files', 'preservedPaths', 'guidance'],
+    },
+  },
   {
     name: 'blueprint_plan_workflow',
     description:
@@ -41,6 +203,7 @@ export const TOOL_DEFINITIONS = [
       required: ['task'],
       additionalProperties: false,
     },
+    outputSchema: { type: 'object' },
   },
   {
     name: 'blueprint_list_profiles',
@@ -131,17 +294,35 @@ export const TOOL_DEFINITIONS = [
         agents: { type: 'array', items: { type: 'string' } },
         skills: { type: 'array', items: { type: 'string' } },
         rules: { type: 'array', items: { type: 'string' } },
+        detail: { type: 'string', enum: ['full', 'summary'] },
+        paths: { type: 'array', items: { type: 'string' }, maxItems: 500 },
       },
       additionalProperties: false,
     },
   },
 ];
 
-function createToolResult(value: unknown) {
+for (const definition of TOOL_DEFINITIONS) {
+  assertSupportedSchema(definition.inputSchema as ToolSchema, `${definition.name}.inputSchema`);
+  if ('outputSchema' in definition)
+    assertSupportedSchema(definition.outputSchema as ToolSchema, `${definition.name}.outputSchema`);
+}
+
+function createToolResult(value: unknown, outputSchema?: ToolSchema) {
+  if (outputSchema) {
+    try {
+      validateSchema(value, outputSchema, 'result');
+    } catch {
+      throw new Error('Tool result does not match its advertised output schema.');
+    }
+  }
   return {
     content: [
       { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) },
     ],
+    ...(value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? { structuredContent: value }
+      : {}),
   };
 }
 
@@ -156,30 +337,69 @@ export function callTool(
   )
     throw new Error('Tool arguments must be an object.');
   const args = (inputArgs || {}) as ToolArgs;
+  const definition = TOOL_DEFINITIONS.find((tool) => tool.name === name);
+  if (definition) validateSchema(args, definition.inputSchema as ToolSchema, 'arguments');
+  const returnResult = (value: unknown) =>
+    createToolResult(
+      value,
+      definition && 'outputSchema' in definition
+        ? (definition.outputSchema as ToolSchema)
+        : undefined,
+    );
   switch (name) {
+    case 'blueprint_plan_docs':
+      if (typeof args.action !== 'string') throw new Error('Documentation action is required.');
+      return returnResult(
+        planDocumentation({
+          action: args.action,
+          topics: args.topics,
+          documents: args.documents,
+          evidence: args.evidence,
+          changedPaths: args.changedPaths,
+        }),
+      );
+    case 'blueprint_plan_bundle_upgrade':
+      if (!Array.isArray(args.existingFiles))
+        throw new Error('Existing file inventory is required.');
+      return returnResult(
+        planBundleUpgrade({
+          framework: args.framework || 'generic',
+          language: args.language || '',
+          clients: args.clients || [consumingClient],
+          include: args.include,
+          agents: args.agents,
+          skills: args.skills,
+          rules: args.rules,
+          existingFiles: args.existingFiles,
+          inventoryComplete: args.inventoryComplete,
+          baseline: args.baseline,
+          detail: args.detail,
+          paths: args.paths,
+        }),
+      );
     case 'blueprint_list_profiles':
-      return createToolResult(listArtifactIds('framework'));
+      return returnResult(listArtifactIds('framework'));
     case 'blueprint_list_rules':
-      return createToolResult(listArtifactIds('rule'));
+      return returnResult(listArtifactIds('rule'));
     case 'blueprint_get_rule': {
       const rule = requireArtifactId(args.name, 'rule');
-      return createToolResult(getArtifact({ id: rule, kind: 'rule' }));
+      return returnResult(getArtifact({ id: rule, kind: 'rule' }));
     }
     case 'blueprint_get_framework_guide': {
       if (typeof args.framework !== 'string') throw new Error('Framework name is required.');
-      return createToolResult(getArtifact({ id: args.framework, kind: 'framework' }));
+      return returnResult(getArtifact({ id: args.framework, kind: 'framework' }));
     }
     case 'blueprint_list_artifacts':
-      return createToolResult(listArtifacts({ kind: args.kind }));
+      return returnResult(listArtifacts({ kind: args.kind }));
     case 'blueprint_plan_workflow':
-      return createToolResult(
+      return returnResult(
         args.hookEventName === 'UserPromptSubmit'
-          ? getPromptHookContext(args)
+          ? JSON.parse(getPromptHookContext(args))
           : recommendWorkflow(args),
       );
     case 'blueprint_get_artifact':
       if (typeof args.id !== 'string') throw new Error('Artifact ID is required.');
-      return createToolResult(
+      return returnResult(
         getArtifact({
           id: args.id,
           kind: args.kind,
@@ -187,25 +407,26 @@ export function callTool(
           language: args.language || '',
         }),
       );
-    case 'blueprint_compose_bundle':
-      return createToolResult(
-        composeBundle({
-          framework: args.framework || 'generic',
-          language: args.language || '',
-          clients: args.clients || [consumingClient],
-          include: args.include || [
-            'instructions',
-            'agents',
-            'skills',
-            'rules',
-            'framework',
-            'hooks',
-          ],
-          agents: args.agents,
-          skills: args.skills,
-          rules: args.rules,
-        }),
-      );
+    case 'blueprint_compose_bundle': {
+      const bundle = composeBundle({
+        framework: args.framework || 'generic',
+        language: args.language || '',
+        clients: args.clients || [consumingClient],
+        include: args.include || [
+          'instructions',
+          'agents',
+          'skills',
+          'rules',
+          'framework',
+          'hooks',
+        ],
+        agents: args.agents,
+        skills: args.skills,
+        rules: args.rules,
+        paths: args.paths,
+      });
+      return returnResult(args.detail === 'summary' ? summarizeBundle(bundle) : bundle);
+    }
     default:
       throw new Error(`Unknown tool: ${String(name)}`);
   }

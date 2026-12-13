@@ -37,6 +37,8 @@ The npm package is `engineering-blueprint`; pin `engineering-blueprint@4.0.3` fo
 - [Engineering roles and dynamic workflows](docs/ENGINEERING_WORKFLOWS.md)
 - [Framework profile authoring](docs/PROFILE_AUTHORING.md)
 - [Cross-platform MCP configuration](docs/CROSS_PLATFORM.md)
+- [Documentation workflow](docs/DOCUMENTATION_WORKFLOW.md)
+- [Bundle upgrade guidance](docs/CLIENT_ARTIFACTS.md#review-a-bundle-upgrade)
 
 ## Development and releases
 
