@@ -2,21 +2,21 @@ const DOMAIN_SIGNALS = {
   frontend:
     /\b(frontend|front-end|ui|ux|component|page|screen|react|next\.js|vue|angular|css|html|slicing|figma|accessibility|full[ -]?stack|antarmuka|tampilan|komponen|halaman)\b/i,
   backend:
-    /\b(backend|back-end|server|service|worker|queue|webhook|mcp|json-rpc|jsonrpc|business logic|layanan|logika bisnis)\b/i,
+    /\b(backend|back-end|server|service|worker|queue|webhook|mcp|json-rpc|jsonrpc|business logic|business rule|opening balance|closing books|saldo awal|tutup buku|aturan bisnis|layanan|logika bisnis)\b/i,
   api: /\b(api|rest|restful|graphql|openapi|endpoint|contract|pagination|idempotency|kontrak)\b/i,
   database:
-    /\b(database|db|sql|postgres|mysql|mongodb|schema|migration|query|index|transaction|basis data|migrasi|skema|kueri|transaksi)\b/i,
+    /\b(database|db|sql|postgres|mysql|mongodb|schema|migration|index|transaction|basis data|migrasi|skema|transaksi)\b/i,
   platform:
     /\b(devops|platform|docker|container|kubernetes|k8s|terraform|infrastructure|ci\/cd|pipeline|deploy|deployment|cloud|github actions|bitbucket pipelines)\b/i,
   mobile: /\b(mobile|ios|android|flutter|react native|swiftui|jetpack compose|seluler)\b/i,
   quality:
-    /\b(test|testing|qa|quality assurance|regression|coverage|e2e|end-to-end|pengujian|uji|cakupan)\b/i,
+    /\b(test|testing|qa|quality assurance|regression test|test regression|coverage|e2e|end-to-end|pengujian|uji|cakupan)\b/i,
   security:
     /\b(security|auth|authorization|authentication|permission|secret|vulnerabilit\w*|path traversal|sql injection|command injection|code injection|header injection|xss|csrf|ssrf|threat model|keamanan|otorisasi|autentikasi|izin)\b/i,
   performance:
-    /\b(performance|latency|throughput|memory|profil|optimi[sz]\w*|scale|performa|latensi|optimasi)\b/i,
+    /\b(performance|latency|throughput|memory|profil|optim\w*|scale|performa|latensi)\b/i,
   reliability:
-    /\b(reliability|incident|outage|resilien\w*|retry|timeout|observability|monitoring|logging|tracing|keandalan|insiden|pemantauan|pelacakan)\b/i,
+    /\b(reliability|incident|outage|resilien\w*|retries?|timeouts?|duplicate delivery|duplicate webhook|observability|monitoring|logging|tracing|percobaan ulang|duplikasi|keandalan|insiden|pemantauan|pelacakan)\b/i,
   product:
     /\b(feature|user story|acceptance criteria|requirements|slice|slicing|figma|design|screen|workflow|fitur|kriteria penerimaan|kebutuhan|rancang|desain)\b/i,
 };
@@ -80,7 +80,7 @@ const DOMAIN_PRACTICE: Record<Domain, { agents: string[]; skills: string[]; rule
   mobile: {
     agents: ['mobile-engineer'],
     skills: ['mobile-engineering', 'accessibility-review'],
-    rules: ['frontend', 'reliability'],
+    rules: ['reliability'],
   },
   quality: {
     agents: ['quality-engineer'],
@@ -154,46 +154,49 @@ function unique<T>(values: T[]): T[] {
   return [...new Set(values)];
 }
 
-function taskMode(task: string): { mode: WorkflowMode; signal: string } {
-  const implementationCommand = task.match(
-    /^\s*(?:(?:please|can you|could you|help me|tolong|bisa|mohon)\s+)?(implement|build|create|add|write|update|refactor|buat|tambahkan)\b/i,
-  );
-  if (implementationCommand)
-    return { mode: 'implement', signal: implementationCommand[1].toLowerCase() };
+const CHANGE_VERBS =
+  'implement|build|create|add|write|update|modify|repair|fix|refactor|optimize|optimise|buat|tambahkan|perbaiki|ubah|optimalkan';
+const LEADING_CHANGE_SIGNAL = new RegExp(
+  `^\\s*(?:(?:please|can you|could you|help me|tolong|bisa|mohon)\\s+)*(?:help(?: me)?\\s+)?(${CHANGE_VERBS})\\b`,
+  'i',
+);
+const REVIEW_THEN_CHANGE_SIGNAL = new RegExp(
+  `\\b(?:review|audit|inspect|assess|tinjau|periksa)\\b[\\s\\S]{0,160}?\\b(?:and|then|followed by|lalu|kemudian|serta)\\s+(${CHANGE_VERBS})\\b`,
+  'i',
+);
 
-  const explicitChangeRequest =
-    /\b(implement|build|create|add|write|fix|update|refactor|buat|tambahkan|perbaiki)\b/i.test(
-      task,
-    );
+function taskMode(task: string): { mode: WorkflowMode; signal: string } {
+  const leadingChange = task.match(LEADING_CHANGE_SIGNAL);
+  const reviewThenChange = task.match(REVIEW_THEN_CHANGE_SIGNAL);
+  const changeSignal = leadingChange || reviewThenChange;
+  const migrationSignal = task.match(
+    /\b(migrat\w*|migrasi|upgrade|schema change|data conversion|cutover|naikkan versi|perubahan skema)\b/i,
+  );
   const reviewSignal = task.match(
     /\b(review|audit|inspect|assess|find issues|code review|tinjau|periksa|review kode)\b/i,
   );
+  const planSignal = task.match(
+    /^\s*(?:(?:please|can you|could you|help me|tolong|bisa|mohon)\s+)*(plan|propose|design|rencanakan|rancang)\b/i,
+  );
+  if (planSignal) return { mode: 'plan', signal: planSignal[1].toLowerCase() };
+  if (migrationSignal && changeSignal)
+    return { mode: 'migrate', signal: migrationSignal[0].toLowerCase() };
+  if (changeSignal && reviewSignal)
+    return { mode: 'implement', signal: changeSignal[0].toLowerCase() };
   if (reviewSignal) return { mode: 'review', signal: reviewSignal[0].toLowerCase() };
-  const planSignal =
-    task.match(
-      /\b(plan|propose|architecture|break down|decompose|rencana|arsitektur|uraikan|pecah)\b/i,
-    ) || task.match(/^\s*(design|rancang)\b/i);
-  if (!explicitChangeRequest && planSignal)
-    return { mode: 'plan', signal: planSignal[0].trim().toLowerCase() };
   const debugSignal = task.match(
     /\b(debug|troubleshoot|diagnos\w*|investigat\w*|bug|broken|failing|incident|selidiki|cari penyebab|gagal|insiden|masalah)\b/i,
   );
   if (debugSignal) return { mode: 'debug', signal: debugSignal[0].toLowerCase() };
-  const migrationSignal = task.match(
-    /\b(migrat\w*|upgrade|schema change|data conversion|cutover|migrasi|naikkan versi|perubahan skema)\b/i,
-  );
   if (migrationSignal) return { mode: 'migrate', signal: migrationSignal[0].toLowerCase() };
   const deliverySignal = task.match(
     /\b(docker|container|deploy|deployment|ci\/cd|pipeline|terraform|kubernetes|release)\b/i,
   );
   if (deliverySignal) return { mode: 'deliver', signal: deliverySignal[0].toLowerCase() };
-  const changeSignal = task.match(
-    /\b(implement|build|create|add|write|fix|update|refactor|buat|tambahkan|perbaiki)\b/i,
-  );
   return { mode: 'implement', signal: changeSignal?.[0].toLowerCase() || '' };
 }
 
-function domainsFrom(task: string, changedPaths: string[]) {
+function domainsFrom(task: string, changedPaths: string[], framework = '') {
   const taskDomains = (Object.entries(DOMAIN_SIGNALS) as [Domain, RegExp][])
     .filter(([, signal]) => signal.test(task))
     .map(([domain]) => domain);
@@ -204,7 +207,22 @@ function domainsFrom(task: string, changedPaths: string[]) {
     if (/\.(ya?ml)$|Dockerfile|docker-compose|\.tf$|helm|k8s/i.test(filePath))
       pathDomains.push('platform');
     if (/\.(sql|prisma)$|migration/i.test(filePath)) pathDomains.push('database');
-    if (/(^|[/\\])(api|openapi|swagger|routes?|controllers?)([/\\]|$)/i.test(filePath))
+    const normalizedPath = filePath.replaceAll('\\', '/');
+    const hasApiPath = /(^|\/)(api|openapi|swagger)(\/|$)/i.test(normalizedPath);
+    const hasControllerPath = /(^|\/)controllers?(\/|$)/i.test(normalizedPath);
+    const hasRoutePath = /(^|\/)routes?(\/|$)/i.test(normalizedPath);
+    const isLaravelWebRoutes =
+      /^laravel$/i.test(framework) && /(^|\/)routes\/web\.php$/i.test(normalizedPath);
+    const frontendFrameworkRoutes = /^(react|next(?:\.js)?|vue|angular|sveltekit)$/i.test(
+      framework,
+    );
+    if (
+      hasApiPath ||
+      hasControllerPath ||
+      (hasRoutePath && !isLaravelWebRoutes && !frontendFrameworkRoutes)
+    )
+      pathDomains.push('api');
+    if (/^laravel$/i.test(framework) && /(^|\/)routes\/api\.php$/i.test(normalizedPath))
       pathDomains.push('api');
     if (/(^|[/\\])mcp([/\\]|$)/i.test(filePath)) pathDomains.push('backend');
     if (/\.(tsx|jsx|vue|svelte|css|scss|html)$/i.test(filePath)) pathDomains.push('frontend');
@@ -260,14 +278,21 @@ function normalizeContext(input: WorkflowInput) {
 export function recommendWorkflow(input: WorkflowInput = {}): WorkflowPlan {
   const { task, changedPaths } = normalizeContext(input);
   const { mode, signal: modeSignal } = taskMode(task);
-  const { domains, evidence: domainEvidence } = domainsFrom(task, changedPaths);
+  const { domains, evidence: domainEvidence } = domainsFrom(task, changedPaths, input.framework);
   const domainPractice = domains.map((domain) => DOMAIN_PRACTICE[domain]);
+  const includesReviewRequest =
+    REVIEW_THEN_CHANGE_SIGNAL.test(task) ||
+    (LEADING_CHANGE_SIGNAL.test(task) &&
+      /(?:\b(?:fix|repair|update|modify|perbaiki|ubah)\b.{0,100}\b(?:review|findings?|issues?)\b|\b(?:review|code review)\b.{0,100}\b(?:findings?|issues?)\b)/i.test(
+        task,
+      ));
   const usesRestApi =
     /\b(rest|restful|openapi)\b/i.test(task) ||
     changedPaths.some((filePath) => /(^|[/\\])(openapi|swagger)([/\\]|$)/i.test(filePath));
   const agents = unique([
     ...(mode === 'plan' ? ['architect'] : []),
     ...(mode === 'review' ? ['reviewer'] : []),
+    ...(includesReviewRequest ? ['reviewer'] : []),
     ...(mode === 'debug' ? ['reliability-engineer'] : []),
     ...(mode === 'deliver' ? ['platform-engineer'] : []),
     ...domainPractice.flatMap((practice) => practice.agents),
@@ -276,6 +301,7 @@ export function recommendWorkflow(input: WorkflowInput = {}): WorkflowPlan {
     'repository-discovery',
     ...(mode === 'implement' ? ['implementation-planning', 'testing-strategy'] : []),
     ...(mode === 'review' ? ['code-review'] : []),
+    ...(includesReviewRequest ? ['code-review'] : []),
     ...(mode === 'debug' ? ['debugging-workflow', 'testing-strategy'] : []),
     ...(mode === 'migrate' ? ['testing-strategy'] : []),
     ...(mode === 'migrate' && domains.includes('api') ? ['api-compatibility'] : []),
@@ -288,6 +314,7 @@ export function recommendWorkflow(input: WorkflowInput = {}): WorkflowPlan {
     'architecture',
     'clean-code',
     ...(mode === 'review' ? ['code-review'] : []),
+    ...(includesReviewRequest ? ['code-review'] : []),
     ...(mode === 'debug' ? ['debugging', 'reliability'] : []),
     ...(mode === 'migrate' ? ['dependencies', 'reliability'] : []),
     ...domainPractice.flatMap((practice) => practice.rules),

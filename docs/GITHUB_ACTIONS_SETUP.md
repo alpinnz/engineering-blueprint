@@ -1,6 +1,6 @@
 # GitHub Actions Setup â€” `alpinnz/engineering-blueprint`
 
-> Current release: **4.0.2**. Last documentation review: **2026-11-30**.
+> Current release: **4.0.3**. Last documentation review: **2026-12-13**.
 > This project uses **GitHub repository-level Actions secret `NPM_TOKEN`** for immediate automated npm publishing. You do **not** need an Environment Secret or a GitHub Actions variable for the default mode.
 
 ## 1. Identity and entry points
@@ -40,7 +40,7 @@ You have selected the **Repository Secrets** location, not an Environment Secret
 5. Revisit the secrets list to confirm the **name** exists. GitHub does not reveal the token value afterward.
 6. **Do not create** the repository variable `NPM_PUBLISH_METHOD` for default token mode. If it is currently `oidc`, change it to `token` or delete it under **Secrets and variables â†’ Actions â†’ Variables**.
 
-The workflow accesses the repository secret at its publishing step and the one-time legacy-package deprecation step:
+The workflow accesses the repository secret at its publishing step. The one-time legacy-package deprecation step used the secret for the v4.0.1 migration release:
 
 ```yaml
 - name: Verify checksum and publish renamed package
@@ -51,7 +51,7 @@ The workflow accesses the repository secret at its publishing step and the one-t
     # then executes npm publish on the validated artifact.
 ```
 
-GitHub exposes repository-level Actions secrets to eligible jobs by `${{ secrets.NAME }}`. **Do not** add the token to `package.json`, a tracked `.npmrc`, CI logs, README, or your prompts. `NODE_AUTH_TOKEN` is scoped to the publish step and post-publish deprecation step, not the verification job.
+GitHub exposes repository-level Actions secrets to eligible jobs by `${{ secrets.NAME }}`. **Do not** add the token to `package.json`, a tracked `.npmrc`, CI logs, README, or your prompts. `NODE_AUTH_TOKEN` is scoped to publishing and the one-time v4.0.1 deprecation step, not the verification job.
 
 ### Required npm token permissions
 
@@ -65,7 +65,7 @@ GitHub `NPM_TOKEN` is an **npm Registry token**, not a Node.js API key, GitHub P
 
 ## 4. Verify release files and package metadata
 
-`package.json` and `package-lock.json` both use version `4.0.2`. The package metadata points at:
+`package.json` and `package-lock.json` both use version `4.0.3`. The package metadata points at:
 
 ```text
 name:        engineering-blueprint
@@ -80,7 +80,7 @@ Before tagging, run on any supported OS (Windows, macOS, or Linux):
 npm ci --ignore-scripts
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v4.0.2 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.3 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
@@ -92,11 +92,11 @@ After code review and green branch CI:
 
 ```bash
 git add .
-git commit -m "release: prepare engineering blueprint v4.0.2"
+git commit -m "release: prepare engineering blueprint v4.0.3"
 git push origin main
 
-git tag -a v4.0.2 -m "Release v4.0.2"
-git push origin v4.0.2
+git tag -a v4.0.3 -m "Release v4.0.3"
+git push origin v4.0.3
 ```
 
 If no files changed, skip the commit step. Replace `main` if your actual default branch differs. **Never tag a commit before it has been merged into your default branch.** The workflow specifically checks that the tagged commit belongs to the default branch.
@@ -106,12 +106,12 @@ Only **pushing the tag** starts publishing; an ordinary commit or branch push ru
 ## 6. GitHub Actions pipeline
 
 ```text
-push v4.0.2 tag (annotated)
+push v4.0.3 tag (annotated)
    |
    v
 verify job (no npm secret)
    - GitHub repository = alpinnz/engineering-blueprint
-   - tag = v4.0.2, version = 4.0.2, commit on default branch
+   - tag = v4.0.3, version = 4.0.3, commit on default branch
    - npm ci / format / syntax / package contents / release metadata / npm version availability
    - npm pack -> .tgz -> SHA256SUMS -> GitHub artifact
    |
@@ -123,13 +123,12 @@ publish-token job (default)
    - npm publish <artifact> --access public --ignore-scripts
    |
    v
-deprecate-old-package job (v4.0.2 only)
-   - runs only after the replacement publishes successfully
-   - npm deprecate create-engineering-blueprint@*
+deprecate-old-package job (v4.0.1 migration release only)
+   - not run by v4.0.3
    |
    v
-npm Registry: engineering-blueprint@4.0.2
-Legacy package: create-engineering-blueprint (deprecated)
+npm Registry: engineering-blueprint@4.0.3
+Legacy package: create-engineering-blueprint (deprecated during v4.0.1 migration)
 ```
 
 Find the run at <https://github.com/alpinnz/engineering-blueprint/actions>. The `verify` job cannot access `NPM_TOKEN`; the `publish-token` job accesses it only at publication time. This workflow intentionally does not need a GitHub Environment to work with repository-level Secrets.
@@ -137,10 +136,10 @@ Find the run at <https://github.com/alpinnz/engineering-blueprint/actions>. The 
 ## 7. Verify the npm release
 
 ```bash
-npm view engineering-blueprint@4.0.2 version
+npm view engineering-blueprint@4.0.3 version
 npm view engineering-blueprint dist-tags --json
 npm view create-engineering-blueprint@4.0.0 deprecated
-npx --yes --package engineering-blueprint@4.0.2 engineering-blueprint-mcp
+npx --yes --package engineering-blueprint@4.0.3 engineering-blueprint-mcp
 ```
 
 Configure an MCP client with the published package and call `blueprint_list_artifacts`. Do not assume success until the Actions log and npm Registry confirm publication.

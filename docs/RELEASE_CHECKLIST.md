@@ -18,14 +18,14 @@
 - [ ] `npm ci --ignore-scripts --no-audit --no-fund` succeeds on a supported Node.js version.
 - [ ] `npm run precommit` passes formatting, TypeScript typecheck, unit tests, package packing, and current release metadata checks.
 - [ ] `npm run prepublish:check` confirms all local checks pass and the exact package version is not already listed in npm.
-- [ ] `npm run release:check -- --tag v4.0.2 --repo alpinnz/engineering-blueprint` passes (change tag for later releases).
+- [ ] `npm run release:check -- --tag v4.0.3 --repo alpinnz/engineering-blueprint` passes (change tag for later releases).
 - [ ] `npm pack --dry-run --json` contains no credentials, `.env`, or unintended files.
 - [ ] Source reviewed, merged to GitHub default branch and branch CI is green.
-- [ ] Commit pushed, then **annotated** `v4.0.2` tag pushed; don't tag a different commit.
+- [ ] Commit pushed, then **annotated** `v4.0.3` tag pushed; don't tag a different commit.
 - [ ] GitHub Actions `verify` job passes and the expected token or OIDC job runs.
-- [ ] The Registry has the exact new version: `npm view engineering-blueprint@4.0.2 version`.
+- [ ] The Registry has the exact new version: `npm view engineering-blueprint@4.0.3 version`.
 - [ ] Verify the installed npm package exposes `engineering-blueprint-mcp` and inspect the packed file list.
-- [ ] Confirm `create-engineering-blueprint` shows the migration deprecation notice after the replacement is published.
+- [ ] Confirm `create-engineering-blueprint` remains deprecated with the migration notice from v4.0.1.
 - [ ] Document remaining issues and next release changes in `CHANGELOG.md`.
 
 ## Security and recovery

@@ -16,7 +16,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.2",
+        "engineering-blueprint@4.0.3",
         "engineering-blueprint-mcp"
       ]
     }
@@ -24,7 +24,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
 }
 ```
 
-The published package is `engineering-blueprint@4.0.2`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
+The published package is `engineering-blueprint@4.0.3`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
 
 ## Run from a checkout
 
