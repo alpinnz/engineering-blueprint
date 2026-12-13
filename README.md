@@ -14,7 +14,7 @@ Add this server to your MCP client's configuration:
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.2",
+        "engineering-blueprint@4.0.3",
         "engineering-blueprint-mcp"
       ]
     }
@@ -28,7 +28,7 @@ The server does not need a project path and does not read or write repository fi
 
 Portable `AGENTS.md`, skill folders, and role cards provide the shared baseline. Codex and Claude can also receive native files and an optional prompt hook that selects a workflow automatically. Other AI hosts can use the MCP catalog when they support MCP; automatic hook invocation depends on each host's capabilities and trust settings.
 
-The npm package is `engineering-blueprint`; pin `engineering-blueprint@4.0.2` for reproducible setups. The previous package, `create-engineering-blueprint`, is deprecated with a migration notice.
+The npm package is `engineering-blueprint`; pin `engineering-blueprint@4.0.3` for reproducible setups. The previous package, `create-engineering-blueprint`, is deprecated with a migration notice.
 
 ## Catalog and authoring
 

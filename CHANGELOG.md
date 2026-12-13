@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.0.3 - Workflow planner tuning
+
+- Selects implementation for explicit review-and-fix requests while keeping review-only prompts in review mode.
+- Avoids irrelevant database, quality, API, and web-only frontend guidance when task wording or framework routes do not support it.
+- Improves English and Indonesian migration, retry, performance, and accounting task selection.
+
 - Routes MCP and JSON-RPC work to backend guidance, general APIs to contract guidance, explicit REST APIs to REST guidance, and path traversal to security guidance, with packaged prompt regressions.
 - Separates workflow planning, prompt context, artifact catalog, bundle composition, and MCP tools/resources/prompts into focused TypeScript modules with matching unit tests.
 - Removes duplicate MCP setup files and the one-use internal barrel, combines release metadata checks, and packages only the compiled runtime.
