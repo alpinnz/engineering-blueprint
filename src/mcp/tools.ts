@@ -7,6 +7,8 @@ import {
 import { composeBundle, summarizeBundle } from '../bundle/compose-bundle.js';
 import type { BundleManifest } from '../bundle/compose-bundle.js';
 import { planBundleUpgrade } from '../bundle/plan-bundle-upgrade.js';
+import { planRepoBaseline } from '../bundle/plan-repo-baseline.js';
+import type { RepoBaselineInput, WorkspaceBaselineInput } from '../bundle/plan-repo-baseline.js';
 import type { ExistingBundleFile } from '../bundle/plan-bundle-upgrade.js';
 import { getPromptHookContext } from '../workflow/prompt-context.js';
 import { recommendWorkflow } from '../workflow/plan-workflow.js';
@@ -42,9 +44,183 @@ export interface ToolArgs extends WorkflowInput {
   baseline?: BundleManifest;
   detail?: 'full' | 'summary';
   paths?: string[];
+  repositories?: RepoBaselineInput[];
+  workspace?: WorkspaceBaselineInput;
 }
 
 export const TOOL_DEFINITIONS = [
+  {
+    name: 'blueprint_plan_repo_baseline',
+    description:
+      'Plan a reviewable workspace, repository, and module baseline using host-supplied inventories. Never reads or writes repositories.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        workspace: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', maxLength: 80 },
+            existingFiles: {
+              type: 'array',
+              maxItems: 500,
+              items: {
+                type: 'object',
+                properties: {
+                  path: { type: 'string' },
+                  content: { type: 'string', maxLength: 250000 },
+                },
+                required: ['path'],
+                additionalProperties: false,
+              },
+            },
+            inventoryComplete: { type: 'boolean' },
+            baseline: {
+              type: 'object',
+              properties: {
+                version: { type: 'integer', const: 1 },
+                files: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: { path: { type: 'string' }, sha256: { type: 'string' } },
+                    required: ['path', 'sha256'],
+                    additionalProperties: false,
+                  },
+                },
+              },
+              required: ['version', 'files'],
+              additionalProperties: false,
+            },
+          },
+          required: ['id', 'existingFiles'],
+          additionalProperties: false,
+        },
+        repositories: {
+          type: 'array',
+          maxItems: 20,
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 80 },
+              description: { type: 'string', maxLength: 300 },
+              framework: { type: 'string', maxLength: 120 },
+              language: { type: 'string', maxLength: 120 },
+              rules: { type: 'array', items: { type: 'string' } },
+              modules: {
+                type: 'array',
+                maxItems: 50,
+                items: {
+                  type: 'object',
+                  properties: {
+                    path: { type: 'string', maxLength: 240 },
+                    description: { type: 'string', maxLength: 300 },
+                    specs: {
+                      type: 'array',
+                      items: { type: 'string', maxLength: 240 },
+                      maxItems: 30,
+                    },
+                    externalSpecs: {
+                      type: 'array',
+                      maxItems: 30,
+                      items: {
+                        type: 'object',
+                        properties: {
+                          repositoryId: { type: 'string', maxLength: 80 },
+                          path: { type: 'string', maxLength: 240 },
+                        },
+                        required: ['repositoryId', 'path'],
+                        additionalProperties: false,
+                      },
+                    },
+                  },
+                  required: ['path', 'description', 'specs'],
+                  additionalProperties: false,
+                },
+              },
+              documentPaths: {
+                type: 'array',
+                items: { type: 'string', maxLength: 240 },
+                maxItems: 200,
+              },
+              directoryPaths: {
+                type: 'array',
+                items: { type: 'string', maxLength: 240 },
+                maxItems: 200,
+              },
+              documentContents: {
+                type: 'array',
+                maxItems: 200,
+                items: {
+                  type: 'object',
+                  properties: {
+                    path: { type: 'string', maxLength: 240 },
+                    content: { type: 'string', maxLength: 100000 },
+                  },
+                  required: ['path', 'content'],
+                  additionalProperties: false,
+                },
+              },
+              existingFiles: {
+                type: 'array',
+                maxItems: 500,
+                items: {
+                  type: 'object',
+                  properties: {
+                    path: { type: 'string' },
+                    content: { type: 'string', maxLength: 250000 },
+                  },
+                  required: ['path'],
+                  additionalProperties: false,
+                },
+              },
+              inventoryComplete: { type: 'boolean' },
+              baseline: {
+                type: 'object',
+                properties: {
+                  version: { type: 'integer', const: 1 },
+                  files: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: { path: { type: 'string' }, sha256: { type: 'string' } },
+                      required: ['path', 'sha256'],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ['version', 'files'],
+                additionalProperties: false,
+              },
+            },
+            required: ['id', 'modules', 'documentPaths', 'existingFiles'],
+            additionalProperties: false,
+          },
+        },
+        clients: {
+          type: 'array',
+          items: { type: 'string', enum: ['portable', 'codex', 'claude'] },
+        },
+        include: {
+          type: 'array',
+          items: {
+            type: 'string',
+            enum: ['instructions', 'agents', 'skills', 'rules', 'framework', 'hooks'],
+          },
+        },
+        agents: { type: 'array', items: { type: 'string' } },
+        skills: { type: 'array', items: { type: 'string' } },
+        rules: { type: 'array', items: { type: 'string' } },
+        detail: { type: 'string', enum: ['full', 'summary'] },
+      },
+      required: ['repositories'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { repositories: { type: 'array' }, guidance: { type: 'string' } },
+      required: ['repositories', 'guidance'],
+    },
+  },
   {
     name: 'blueprint_plan_docs',
     description:
@@ -347,6 +523,20 @@ export function callTool(
         : undefined,
     );
   switch (name) {
+    case 'blueprint_plan_repo_baseline':
+      if (!Array.isArray(args.repositories)) throw new Error('Repository inventory is required.');
+      return returnResult(
+        planRepoBaseline({
+          workspace: args.workspace,
+          repositories: args.repositories,
+          clients: args.clients,
+          include: args.include,
+          agents: args.agents,
+          skills: args.skills,
+          rules: args.rules,
+          detail: args.detail,
+        }),
+      );
     case 'blueprint_plan_docs':
       if (typeof args.action !== 'string') throw new Error('Documentation action is required.');
       return returnResult(

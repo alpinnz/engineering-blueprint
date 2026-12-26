@@ -96,16 +96,17 @@ export function composeBundle({
       markDocument(getArtifact({ id: 'project-memory', kind: 'instructions' })),
       'instructions',
     );
-    files.push(...clientAdapters.flatMap((adapter) => adapter.instructionFiles({ markDocument })));
+    files.push(
+      ...clientAdapters.flatMap((adapter) => adapter.instructionFiles({ markDocument, include })),
+    );
   }
   if (wants('rules')) {
-    for (const name of new Set(rules))
-      addFile(
-        files,
-        `.codex/rules/${name}.md`,
-        markDocument(getArtifact({ id: name, kind: 'rule' })),
-        'rule',
-      );
+    for (const name of new Set(rules)) {
+      const content = markDocument(getArtifact({ id: name, kind: 'rule' }));
+      addFile(files, `.codex/rules/${name}.md`, content, 'rule');
+      if (selectedClients.includes('claude'))
+        addFile(files, `.claude/rules/${name}.md`, content, 'rule');
+    }
   }
   if (wants('framework')) {
     addFile(

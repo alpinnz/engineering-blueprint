@@ -16,7 +16,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.3",
+        "engineering-blueprint@4.0.4",
         "engineering-blueprint-mcp"
       ]
     }
@@ -24,7 +24,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
 }
 ```
 
-The published package is `engineering-blueprint@4.0.3`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
+The published package is `engineering-blueprint@4.0.4`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
 
 ## Run from a checkout
 
@@ -40,6 +40,7 @@ For a client pointed at a source checkout, keep the same npm/npx interface and u
 
 ## Available tools
 
+- `blueprint_plan_repo_baseline`: plan a Codex and Claude baseline for a workspace, its independent repositories, and confirmed modules from host-supplied inventories. Returns scoped file operations and specification checks; the host applies reviewed changes in the intended directories. See [Repo Baseline](REPO_BASELINE.md).
 - `blueprint_plan_docs`: propose documentation initialization, review, or audit from host-supplied document inventory and content. See [Documentation Workflow](DOCUMENTATION_WORKFLOW.md).
 - `blueprint_plan_bundle_upgrade`: compare a desired toolkit bundle with host-supplied files and return reviewable create, unchanged, and conflict operations. See [Bundle upgrade guidance](CLIENT_ARTIFACTS.md#review-a-bundle-upgrade).
 - `blueprint_plan_workflow`: select task mode, engineering areas, specialist perspectives, skills, rules, and ordered workflow phases. Pass repository facts discovered by the host; the server never scans the project.

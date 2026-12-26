@@ -270,6 +270,8 @@ When Engineering Blueprint MCP is connected, automatically use its workflow plan
 
 Read docs/ENGINEERING_MEMORY.md when present for durable project context. Verify important entries against current source before relying on them. Record only confirmed decisions and stable facts with evidence after meaningful changes; keep secrets and transient session notes out of project memory. The host owns this file, not the MCP server.
 
+Read docs/REPO_BASELINE.md when present for the repository's module map and specification references. Verify referenced paths against the current checkout before relying on them.
+
 ## Change workflow
 
 For non-trivial work, follow problem → evidence → root cause → recommendation → implementation → verification. Inspect the existing code, conventions, callers, state ownership, and relevant tests before changing behavior. Choose the smallest viable change and consider regression risks.
@@ -284,7 +286,7 @@ For non-trivial work, follow problem → evidence → root cause → recommendat
 - Do not silently install dependencies, run project scripts, access the network, delete files, or overwrite user edits.
 - Use the project-specific framework guide and only the rules relevant to the files being changed.
 
-Detailed engineering rules live in .codex/rules/. Framework guidance lives in docs/framework/FRAMEWORK_GUIDE.md. Treat generated guidance as a baseline and verify it against the repository's actual code and toolchain.`;
+Detailed engineering rules live in .codex/rules/ for Codex and .claude/rules/ for Claude. Framework guidance lives in docs/framework/FRAMEWORK_GUIDE.md. Treat generated guidance as a baseline and verify it against the repository's actual code and toolchain.`;
 }
 
 function projectMemoryTemplate() {

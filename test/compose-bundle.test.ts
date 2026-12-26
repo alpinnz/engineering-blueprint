@@ -24,6 +24,19 @@ test('bundle paths stay unique when selections repeat', () => {
   );
 });
 
+test('Claude bundles include native rules and reference them from CLAUDE.md', () => {
+  const bundle = composeBundle({
+    clients: ['codex', 'claude'],
+    include: ['instructions', 'rules'],
+    rules: ['security'],
+  });
+  const files = new Map(bundle.files.map((file) => [file.path, file.content]));
+  assert.equal(files.get('.claude/rules/security.md'), files.get('.codex/rules/security.md'));
+  assert.match(files.get('CLAUDE.md') || '', /\.claude\/rules\//);
+  assert.doesNotMatch(files.get('CLAUDE.md') || '', /\.claude\/skills\//);
+  assert.doesNotMatch(files.get('CLAUDE.md') || '', /\.claude\/agents\//);
+});
+
 test('bundle selection rejects unknown catalog IDs', () => {
   assert.throws(() => composeBundle({ agents: ['missing'] }), /Unknown agent selection/);
   assert.throws(() => composeBundle({ skills: ['missing'] }), /Unknown skill selection/);

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.0.4 - Repository baselines
+
+- Adds a read-only Repo Baseline planner for multiple repositories with per-repository rules, module maps, and host-supplied specification checks.
+- Emits native `.claude/rules/` alongside Codex rules and preserves project-authored `AGENTS.md` during baseline planning.
+- Checks host-supplied module locations and document contents, labels explicit draft specs, and links specifications across repositories in one baseline request.
+- Plans a workspace root for collections of repositories and short scoped instructions in confirmed module directories.
+
 ## 4.0.3 - Documentation and MCP interoperability
 
 - Keeps stdio framing bounded per request, reports oversized frames, and resumes on the next line; malformed JSON-RPC request shapes now receive protocol errors.

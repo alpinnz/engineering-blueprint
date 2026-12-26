@@ -1,4 +1,4 @@
-const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.3';
+const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.4';
 
 export type ClientName = 'portable' | 'codex' | 'claude';
 
@@ -10,7 +10,10 @@ export interface ClientFile {
 
 export interface ClientAdapter {
   skillDirectory: string;
-  instructionFiles(context: { markDocument: (content: string) => string }): ClientFile[];
+  instructionFiles(context: {
+    markDocument: (content: string) => string;
+    include: string[];
+  }): ClientFile[];
   agentFiles(context: {
     id: string;
     description: string;
@@ -104,14 +107,21 @@ function createCodexAdapter(): ClientAdapter {
 function createClaudeAdapter(): ClientAdapter {
   return {
     skillDirectory: '.claude/skills',
-    instructionFiles({ markDocument }) {
+    instructionFiles({ markDocument, include }) {
+      const guidance = [
+        '@AGENTS.md',
+        ...(include.includes('skills') ? ['Use applicable skills in .claude/skills/.'] : []),
+        ...(include.includes('agents') ? ['Use applicable agents in .claude/agents/.'] : []),
+        ...(include.includes('rules') ? ['Consult applicable rules in .claude/rules/.'] : []),
+        ...(include.includes('framework')
+          ? ['Consult docs/framework/FRAMEWORK_GUIDE.md for framework guidance.']
+          : []),
+      ];
       return [
         {
           path: 'CLAUDE.md',
           kind: 'client-instructions',
-          content: markDocument(
-            '@AGENTS.md\n\nUse the shared skills in .claude/skills and agents in .claude/agents. Consult the applicable rules in .codex/rules/ and the framework guide in docs/framework/FRAMEWORK_GUIDE.md.',
-          ),
+          content: markDocument(guidance.join('\n\n')),
         },
       ];
     },

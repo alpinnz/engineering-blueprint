@@ -1,5 +1,6 @@
 import { composeBundle, contentHash } from './compose-bundle.js';
 import type { BundleManifest, BundleOptions } from './compose-bundle.js';
+import type { ClientFile } from './client-adapters.js';
 
 export interface ExistingBundleFile {
   path: string;
@@ -11,6 +12,7 @@ export interface BundleUpgradeOptions extends BundleOptions {
   inventoryComplete?: boolean;
   baseline?: BundleManifest;
   detail?: 'full' | 'summary';
+  additionalFiles?: ClientFile[];
 }
 
 function isSafeRelativePath(filePath: string): boolean {
@@ -26,6 +28,7 @@ export function planBundleUpgrade(options: BundleUpgradeOptions) {
     inventoryComplete = false,
     baseline,
     detail = 'full',
+    additionalFiles = [],
     ...bundleOptions
   } = options;
   if (!['full', 'summary'].includes(detail))
@@ -69,12 +72,20 @@ export function planBundleUpgrade(options: BundleUpgradeOptions) {
   if (new Set(paths).size !== paths.length) throw new Error('Existing file paths must be unique.');
 
   const bundle = composeBundle(bundleOptions);
+  if (additionalFiles.some((file) => !isSafeRelativePath(file.path)))
+    throw new Error('Additional files need safe relative paths.');
+  if (
+    new Set([...bundle.files, ...additionalFiles].map((file) => file.path)).size !==
+    bundle.files.length + additionalFiles.length
+  )
+    throw new Error('Proposed file paths must be unique.');
+  const proposedFiles = [...bundle.files, ...additionalFiles];
   const existing = new Map(existingFiles.map((file) => [file.path, file]));
   const baselineHashes = new Map(baseline?.files.map((file) => [file.path, file.sha256]));
-  const desiredPaths = new Set(bundle.files.map((file) => file.path));
+  const desiredPaths = new Set(proposedFiles.map((file) => file.path));
   return {
     clients: bundle.clients,
-    files: bundle.files.map((file) => {
+    files: proposedFiles.map((file) => {
       const current = existing.get(file.path);
       const currentHash = current?.content === undefined ? undefined : contentHash(current.content);
       const proposedHash = contentHash(file.content);

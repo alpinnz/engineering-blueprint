@@ -1,8 +1,8 @@
-# Publishing `engineering-blueprint` to npm (v4.0.3)
+# Publishing `engineering-blueprint` to npm (v4.0.4)
 
 **Owner-specific setup:** GitHub source repository **`alpinnz/engineering-blueprint`**, **GitHub Actions repository secret `NPM_TOKEN`** for npm authentication, tagged GitHub release workflow. The MCP server and guides are English-first. The Node.js MCP server runs on Windows, macOS, and Linux.
 
-> **Release flow:** This guide describes the v4.0.3 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/engineering-blueprint) for current availability.
+> **Release flow:** This guide describes the v4.0.4 tag-triggered release. npm publication is complete only after GitHub CI, the pre-publish checks, and the publish job all succeed. Check the [npm package page](https://www.npmjs.com/package/engineering-blueprint) for current availability.
 >
 > **Security advisory (November 2026):** npm is targeting **January 2027** for removal of direct publishing with bypass-2FA granular access tokens. The included `NPM_TOKEN` route matches the current request, but **npm Trusted Publishing OIDC is the recommended long-term method**. Alternative: stage-only tokens + 2FA approval. See [npm documentation](https://docs.npmjs.com/about-access-tokens/).
 
@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | npm name | `engineering-blueprint` |
-| version in current source | `4.0.3` |
+| version in current source | `4.0.4` |
 | MCP executable | `engineering-blueprint-mcp` |
 | GitHub | `https://github.com/alpinnz/engineering-blueprint` |
 | workflow | `.github/workflows/publish.yml` |
@@ -57,7 +57,7 @@ npm run hooks:install # once per contributor clone
 npm run format
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v4.0.3 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.4 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
@@ -71,7 +71,7 @@ Before pushing the release tag:
 2. GitHub **Settings â†’ Rules â†’ Rulesets**: restrict `v*` tag creation/deletion; protect the default branch and require CI/PR reviews. Require code-owner review if you want `.github/CODEOWNERS` to be enforceable.
 3. GitHub **Settings â†’ Actions â†’ General**: confirm workflows are allowed and default token permissions remain read-only. Each job requests its own specific permissions.
 4. Validate the repository secret **name** `NPM_TOKEN` is present. The value is never readable back from GitHub.
-5. Confirm the npm package name/owner and ensure its `4.0.3` version has not been published previously.
+5. Confirm the npm package name/owner and ensure its `4.0.4` version has not been published previously.
 
 See [GitHub Actions setup](GITHUB_ACTIONS_SETUP.md) for exact URLs and screenshots-free instructions.
 
@@ -80,12 +80,12 @@ See [GitHub Actions setup](GITHUB_ACTIONS_SETUP.md) for exact URLs and screensho
 ```bash
 # Update changelog and source, commit and push to the actual default branch.
 git add .
-git commit -m "release: prepare v4.0.3"
-git push origin main
+git commit -m "release: prepare v4.0.4"
+git push origin master
 
 # Create an annotated tag *after* the commit is on the default branch.
-git tag -a v4.0.3 -m "Release v4.0.3"
-git push origin v4.0.3
+git tag -a v4.0.4 -m "Release v4.0.4"
+git push origin v4.0.4
 ```
 
 After this tag event, GitHub Actions automatically:
@@ -97,20 +97,20 @@ After this tag event, GitHub Actions automatically:
 5. Runs npm CI, formatting, TypeScript typecheck, unit tests, and package-content checks without the publishing token.
 6. Creates and signs an SHA256 checksum for **one** `.tgz` release artifact.
 7. Downloads the artifact into the selected publish job, confirms checksum and injects the secret only for `npm publish`.
-8. Publishes `engineering-blueprint@4.0.3` with `--access public` if npm Registry authorization allows it.
-9. The v4.0.3 release does not rerun the legacy-package deprecation; that one-time migration ran with v4.0.1.
+8. Publishes `engineering-blueprint@4.0.4` with `--access public` if npm Registry authorization allows it.
+9. The v4.0.4 release does not rerun the legacy-package deprecation; that one-time migration ran with v4.0.1.
 
-An ordinary `git push origin main` **does not publish**. Only a matching annotated tag push starts release. Failed workflows cannot be used as evidence that the npm Registry accepted the package.
+An ordinary `git push origin master` **does not publish**. Only a matching annotated tag push starts release. Failed workflows cannot be used as evidence that the npm Registry accepted the package.
 
 ## 6. Validate the published result
 
 After a green GitHub Actions release and a successful npm Registry response:
 
 ```bash
-npm view engineering-blueprint@4.0.3 version
+npm view engineering-blueprint@4.0.4 version
 npm view engineering-blueprint dist-tags --json
 npm view create-engineering-blueprint@4.0.0 deprecated
-npx --yes --package engineering-blueprint@4.0.3 engineering-blueprint-mcp
+npx --yes --package engineering-blueprint@4.0.4 engineering-blueprint-mcp
 ```
 
 Configure an MCP client with the published package and verify it can call `blueprint_list_artifacts`. A package with an already-published `name@version` cannot be re-published or overwritten, even after unpublishing.

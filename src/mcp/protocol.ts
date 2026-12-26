@@ -35,6 +35,7 @@ const SERVER_INSTRUCTIONS = [
   'The Node.js runtime belongs only to this MCP server. Never infer or recommend Node.js for the connected repository unless its own files confirm that stack.',
   'Use the planner output to select only relevant specialist roles, skills and rules. Fetch or compose those artifacts with blueprint_get_artifact or blueprint_compose_bundle. For broad bundle discovery, request detail=summary first, then fetch selected paths in full. Treat roles as perspectives unless the host supports subagents.',
   'For documentation work, inspect the active repository and use blueprint_plan_docs with host-supplied evidence. For toolkit upgrades, use blueprint_plan_bundle_upgrade and review differences before applying files.',
+  'For workspace or repository baseline setup, inspect the workspace and each repository with host tools and call blueprint_plan_repo_baseline with their module, specification, and existing-file inventories. Review and apply proposals separately in the workspace and each repository.',
   'The toolkit is provider-neutral over MCP and portable AGENTS.md/skills. Codex and Claude have optional native layouts and prompt hooks; do not claim another host supports them without checking that host documentation.',
   'Follow the actual repository conventions and configured commands. Never invent checks, framework versions, provider capabilities or runtime results.',
 ].join(' ');
