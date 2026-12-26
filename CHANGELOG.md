@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 4.0.6 - Scope-aware workflow recommendations
+
+- Add structured scope policies to MCP workflow recommendations and prompt context.
+- Keep multi-repository workspace guidance focused on the owning repository and verified dependencies.
+
 ## 4.0.5 - Workspace coordination rules
 
 - Add workspace-scoped Codex and Claude rules for multi-repository coordination.

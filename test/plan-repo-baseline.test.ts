@@ -141,6 +141,11 @@ test('plans workspace and scoped module instructions without replacing project-a
   assert.ok(result.workspace?.files.some((file) => file.path === '.codex/rules/workspace.md'));
   assert.ok(result.workspace?.files.some((file) => file.path === '.claude/rules/workspace.md'));
   assert.match(
+    result.workspace?.files.find((file) => file.path === '.codex/rules/workspace.md')
+      ?.proposedContent || '',
+    /one owning repository by default/,
+  );
+  assert.match(
     result.workspace?.files.find((file) => file.path === 'AGENTS.md')?.proposedContent || '',
     /\.codex\/rules\/workspace\.md/,
   );

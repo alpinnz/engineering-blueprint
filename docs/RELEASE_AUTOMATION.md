@@ -11,7 +11,7 @@
 - **Not a publishing trigger:** ordinary branch push or pull request.
 
 ```text
-Tag push v4.0.5
+Tag push v4.0.6
       |
       v
 verify -- source identity, branch ancestry, tag, npm version, docs
@@ -32,7 +32,7 @@ publish-token (default)   publish-oidc (opt-in)
               npm publish .tgz
                     |
                     v
-       engineering-blueprint@4.0.5
+       engineering-blueprint@4.0.6
                     |
                     v
 ```
@@ -42,7 +42,7 @@ publish-token (default)   publish-oidc (opt-in)
 1. **Verify job:** `permissions: contents: read`, no npm publishing credentials. Checks strict owner/repo, real annotated tag object, tagged commit matches GitHub event SHA, default branch ancestry, `package.json` metadata and lockfile, and runs quality checks.
 2. **Artifact:** exactly one tarball from the verified commit; SHA256 stored alongside it, checked again before publish.
 3. **Publishing jobs:** conditionally exclusive; the selected token or OIDC path publishes the verified artifact.
-4. **Legacy migration:** the one-time v4.0.1 release deprecated all `create-engineering-blueprint` versions. The v4.0.5 release does not rerun this job.
+4. **Legacy migration:** the one-time v4.0.1 release deprecated all `create-engineering-blueprint` versions. The v4.0.6 release does not rerun this job.
 5. **Tamper resistance:** no unreviewed pull request is executed in a secret-bearing job. The publisher invokes `npm publish <tarball> --ignore-scripts`; the deprecation job runs only for the fixed migration tag.
 6. **Concurrency:** per-tag release workflow prevents overlapping releases of the same tag, but a successful npm version can never be published again; investigate a failed retry rather than rewriting the version.
 

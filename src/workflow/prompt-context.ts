@@ -11,6 +11,7 @@ function workflowContext(workflow: WorkflowPlan): string {
     `Use these specialist perspectives where useful: ${workflow.agents.join(', ') || 'general engineer'}.`,
     `Load only the relevant skills: ${workflow.skills.join(', ')}.`,
     `Apply these engineering rules: ${workflow.rules.join(', ')}.`,
+    `Scope policy: ${workflow.scopePolicy.defaultBoundary} Include ${workflow.scopePolicy.include.join(' ')} Exclude by default ${workflow.scopePolicy.excludedByDefault.join(' ')} ${workflow.scopePolicy.expansionGate.join(' ')}`,
     `Workflow: ${workflow.phases.join(' ')}`,
     'Inspect repository instructions, manifests, code, Git provider, and configured tools yourself before relying on this recommendation; the MCP server does not read the project.',
   ].join('\n');

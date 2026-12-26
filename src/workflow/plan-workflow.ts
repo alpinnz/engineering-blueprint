@@ -36,6 +36,12 @@ export interface WorkflowInput {
 export interface WorkflowPlan {
   mode: WorkflowMode;
   domains: string[];
+  scopePolicy: {
+    defaultBoundary: string;
+    include: string[];
+    excludedByDefault: string[];
+    expansionGate: string[];
+  };
   selectionEvidence: {
     mode: string;
     modeSignal: string;
@@ -336,6 +342,19 @@ export function recommendWorkflow(input: WorkflowInput = {}): WorkflowPlan {
   return {
     mode,
     domains: domains.length ? domains : ['general-software-engineering'],
+    scopePolicy: {
+      defaultBoundary: 'One requested outcome in the active repository.',
+      include: [
+        'Include requested behavior, required correctness or compatibility fixes, and focused checks.',
+      ],
+      excludedByDefault: [
+        'Exclude other repositories, adjacent refactors, unrelated docs or config, dependencies, and tooling.',
+      ],
+      expansionGate: [
+        'Expand only on user request or verified contract or regression evidence.',
+        'Explain the dependency before cross-repository edits.',
+      ],
+    },
     selectionEvidence: {
       mode: modeSignal
         ? `Selected ${mode} from task phrase: ${modeSignal}.`

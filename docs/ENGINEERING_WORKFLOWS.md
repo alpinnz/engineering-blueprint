@@ -14,36 +14,38 @@ When an MCP client connects, the server provides instructions to:
 
 The planner is deterministic signal matching over the user request and supplied paths. Its response includes `selectionEvidence` so the host can see which task and path signals selected the workflow domains. Framework, language, and Git provider are passed as context; their names alone do not force a workflow domain. The phases are a suggested sequence that the host adjusts to repository evidence. The host remains responsible for inspecting source and correcting the plan when evidence changes.
 
+Each workflow includes a `scopePolicy`: default to one requested outcome in the active repository; include only required behavior, verified correctness or compatibility fixes, and focused checks; exclude adjacent work by default. Expand only when the user asks or repository evidence proves the extra change is required. Read another repository only to verify an explicit dependency or contract, and explain any cross-repository edit. If essential scope is unclear, ask one focused question; otherwise state the bounded assumption. Before completion, tie each changed file to the requested outcome and inspect the diff for unrelated work.
+
 Implementation and debugging workflows include focused regression testing when practical. Path hints supplement task wording; ambiguous JavaScript and TypeScript paths alone do not imply frontend work. Explicit MCP and JSON-RPC tasks, or paths under an `mcp/` directory, select backend guidance. General API tasks select contract guidance; explicit REST or OpenAPI tasks select REST guidance. Path traversal and security-related injection tasks select security guidance.
 
 ## Work modes
 
-| Mode | Typical requests | Workflow focus |
-|---|---|---|
-| Implement | Feature, bug fix, UI slice, API endpoint | Inspect current behavior, define acceptance conditions, implement a vertical slice, verify and review the diff |
-| Plan | Architecture proposal, design, decomposition | Trace boundaries and callers, compare trade-offs, produce staged work without editing |
-| Review | Code review, audit, security review | Inspect the full diff, report only evidence-backed findings with file references |
-| Debug | Bug, incident, failing behavior | Reproduce, find the earliest violated invariant, fix the root cause, verify |
-| Migrate | Schema/API upgrade, data conversion | Map consumers and data, stage compatible rollout, protect backfills and rollback |
-| Deliver | Docker, CI/CD, deployment, release | Inspect build and runtime path, protect secrets, apply least privilege and reversible rollout |
+| Mode      | Typical requests                             | Workflow focus                                                                                                 |
+| --------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Implement | Feature, bug fix, UI slice, API endpoint     | Inspect current behavior, define acceptance conditions, implement a vertical slice, verify and review the diff |
+| Plan      | Architecture proposal, design, decomposition | Trace boundaries and callers, compare trade-offs, produce staged work without editing                          |
+| Review    | Code review, audit, security review          | Inspect the full diff, report only evidence-backed findings with file references                               |
+| Debug     | Bug, incident, failing behavior              | Reproduce, find the earliest violated invariant, fix the root cause, verify                                    |
+| Migrate   | Schema/API upgrade, data conversion          | Map consumers and data, stage compatible rollout, protect backfills and rollback                               |
+| Deliver   | Docker, CI/CD, deployment, release           | Inspect build and runtime path, protect secrets, apply least privilege and reversible rollout                  |
 
 ## Specialist perspectives
 
-| Role | Scope |
-|---|---|
-| Architect | Module boundaries, dependency direction, state ownership, system trade-offs |
-| Product engineer | Requirements, user journeys, acceptance criteria, vertical feature slicing |
-| Frontend engineer | Web UI, responsive composition, state and loading/error/empty states |
-| Mobile engineer | Native and cross-platform mobile UI, navigation, lifecycle, permissions |
-| Backend engineer | Domain behavior, persistence, authorization, transactions, failures |
-| API engineer | REST/GraphQL contracts, validation, compatibility, pagination, idempotency |
-| Database engineer | Schema, constraints, indexes, transactions, migrations, backfills |
-| Platform engineer | Docker, CI/CD, cloud and infrastructure delivery, deployment, rollback |
-| Security reviewer | Trust boundaries, authorization, input validation, secrets, unsafe execution |
-| Performance engineer | Measured latency, profiles, query plans, rendering and memory bottlenecks |
-| Reliability engineer | Timeouts, cancellation, retries, observability, incident recovery |
-| Quality engineer | Behavior-focused verification and test strategy |
-| Code reviewer | Correctness, regressions, maintainability, actionable findings |
+| Role                 | Scope                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Architect            | Module boundaries, dependency direction, state ownership, system trade-offs  |
+| Product engineer     | Requirements, user journeys, acceptance criteria, vertical feature slicing   |
+| Frontend engineer    | Web UI, responsive composition, state and loading/error/empty states         |
+| Mobile engineer      | Native and cross-platform mobile UI, navigation, lifecycle, permissions      |
+| Backend engineer     | Domain behavior, persistence, authorization, transactions, failures          |
+| API engineer         | REST/GraphQL contracts, validation, compatibility, pagination, idempotency   |
+| Database engineer    | Schema, constraints, indexes, transactions, migrations, backfills            |
+| Platform engineer    | Docker, CI/CD, cloud and infrastructure delivery, deployment, rollback       |
+| Security reviewer    | Trust boundaries, authorization, input validation, secrets, unsafe execution |
+| Performance engineer | Measured latency, profiles, query plans, rendering and memory bottlenecks    |
+| Reliability engineer | Timeouts, cancellation, retries, observability, incident recovery            |
+| Quality engineer     | Behavior-focused verification and test strategy                              |
+| Code reviewer        | Correctness, regressions, maintainability, actionable findings               |
 
 Specialist perspectives can overlap. The planner selects several when the task crosses boundaries, such as a UI change backed by an API and schema migration. It does not require a separate AI agent for each role.
 

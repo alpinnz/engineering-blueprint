@@ -9,6 +9,7 @@ test('a generic task still receives a concrete prompt workflow', () => {
   assert.match(context, /task mode: implement/);
   assert.match(context, /Relevant areas: general software engineering/);
   assert.match(context, /Load only the relevant skills/);
+  assert.match(context, /Scope policy: One requested outcome in the active repository/);
 });
 
 test('the prompt hook uses planner signals and skips unrelated prompts', () => {

@@ -365,7 +365,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'blueprint_plan_workflow',
     description:
-      'Automatically select a senior-engineer workflow, specialist perspectives, skills, and rules for a development task. Pass the user request and any repository context already discovered by the host.',
+      'Automatically recommend a task workflow and a bounded default scope. Keep work in the active repository and expand only when requested or required by verified evidence. Pass the user request and repository context already discovered by the host.',
     inputSchema: {
       type: 'object',
       properties: {

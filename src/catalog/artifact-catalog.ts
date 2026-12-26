@@ -262,6 +262,10 @@ Prefer minimum unnecessary complexity. Apply KISS, YAGNI, DRY, SOLID, clear boun
 
 Before acting on a development request, inspect repository instructions, Git state and remotes when relevant, manifests, source boundaries, and available checks. Identify confirmed provider, languages, frameworks, runtimes, UI design system, APIs, data stores, CI, containers, and deployment targets; label anything unknown instead of guessing. Use the task-relevant workflow and specialist perspectives, scoped to the request.
 
+## Scope control
+
+Treat the user's requested outcome as the boundary. Start in the active repository and change only files needed for that outcome, its verified correctness or compatibility requirements, and focused checks. Keep adjacent refactors, unrelated docs or configuration, dependencies, tooling, and other repositories out by default. Read another repository only to verify an explicit dependency or contract; edit it only when the user requests the cross-repository change or verified evidence shows the change is required. Before editing, map proposed files to the request. Before finishing, inspect the diff and remove changes without that link. If essential scope is ambiguous, ask one focused question; otherwise state the bounded assumption.
+
 The runtime used to host this MCP server is an implementation detail. Never infer the connected repository's language, runtime, or framework from the MCP host; determine its stack from repository evidence.
 
 For UI and design work, map interactions and states before implementation. For APIs and data changes, preserve contracts and plan compatibility. For infrastructure and releases, check secrets, least privilege, rollout, and recovery. Review the final diff for regressions and unrelated changes.

@@ -66,6 +66,9 @@ test('implementation requests that mention a design reference stay in implement 
   assert.ok(workflow.domains.includes('product'));
   assert.ok(workflow.skills.includes('implementation-planning'));
   assert.ok(workflow.skills.includes('testing-strategy'));
+  assert.match(workflow.scopePolicy.defaultBoundary, /active repository/);
+  assert.match(workflow.scopePolicy.excludedByDefault[0], /other repositories/);
+  assert.match(workflow.scopePolicy.expansionGate[0], /user request/);
   assert.ok(workflow.phases.some((phase) => /regression test before implementation/.test(phase)));
 });
 
