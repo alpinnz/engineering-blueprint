@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 4.0.7 - Adaptive architecture and ADR planning
+
+- Add a host-evidence project architecture planner across development, verification, delivery, operations, and publishing.
+- Generate stack-adaptive questions, recommendations, and complete numbered ADR proposals without repository access.
+
 ## 4.0.6 - Scope-aware workflow recommendations
 
 - Add structured scope policies to MCP workflow recommendations and prompt context.

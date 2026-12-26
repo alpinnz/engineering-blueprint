@@ -23,6 +23,8 @@ import type {
   ExistingDocument,
   DocumentationEvidence,
 } from '../docs/plan-documentation.js';
+import { planProjectArchitecture } from '../architecture/plan-project-architecture.js';
+import type { ProjectArchitectureOptions } from '../architecture/plan-project-architecture.js';
 
 export interface ToolArgs extends WorkflowInput {
   name?: string;
@@ -46,6 +48,7 @@ export interface ToolArgs extends WorkflowInput {
   paths?: string[];
   repositories?: RepoBaselineInput[];
   workspace?: WorkspaceBaselineInput;
+  architecture?: ProjectArchitectureOptions;
 }
 
 export const TOOL_DEFINITIONS = [
@@ -290,6 +293,206 @@ export const TOOL_DEFINITIONS = [
       },
       required: ['action', 'files', 'impactedDocuments', 'guidance'],
     },
+  },
+  {
+    name: 'blueprint_plan_project_architecture',
+    description:
+      'Plan adaptive technical architecture from host-supplied stack and repository evidence across development, verification, deployment, operations, and publishing. Returns relevant questions, recommendations, and complete ADR drafts under docs/adr/. Never reads or writes repositories.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        architecture: {
+          type: 'object',
+          properties: {
+            projectName: { type: 'string', minLength: 1, maxLength: 120 },
+            repositories: {
+              type: 'array',
+              maxItems: 20,
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string', minLength: 1, maxLength: 80 },
+                  kind: {
+                    type: 'string',
+                    enum: [
+                      'service',
+                      'web-app',
+                      'mobile-app',
+                      'library',
+                      'tool',
+                      'monorepo',
+                      'unknown',
+                    ],
+                  },
+                  stack: { type: 'array', maxItems: 20, items: { type: 'string', maxLength: 120 } },
+                  capabilities: {
+                    type: 'array',
+                    maxItems: 10,
+                    items: {
+                      type: 'string',
+                      enum: [
+                        'api',
+                        'browser-ui',
+                        'mobile-ui',
+                        'persistent-data',
+                        'background-jobs',
+                        'deployable-service',
+                        'publishable-package',
+                        'external-integration',
+                        'authentication',
+                        'realtime',
+                      ],
+                    },
+                  },
+                  evidence: {
+                    type: 'array',
+                    maxItems: 200,
+                    items: {
+                      type: 'object',
+                      properties: {
+                        aspect: {
+                          type: 'string',
+                          enum: [
+                            'scope',
+                            'runtime',
+                            'architecture',
+                            'api',
+                            'data',
+                            'interface',
+                            'security',
+                            'configuration',
+                            'testing',
+                            'performance',
+                            'deployment',
+                            'observability',
+                            'release',
+                            'publishing',
+                          ],
+                        },
+                        path: { type: 'string', maxLength: 240 },
+                        status: { type: 'string', enum: ['confirmed', 'draft', 'unknown'] },
+                        summary: { type: 'string', maxLength: 1200 },
+                      },
+                      required: ['aspect', 'path', 'status', 'summary'],
+                      additionalProperties: false,
+                    },
+                  },
+                  adrPaths: {
+                    type: 'array',
+                    maxItems: 500,
+                    items: { type: 'string', maxLength: 240 },
+                  },
+                  adrInventoryComplete: { type: 'boolean' },
+                  decisionDirectories: {
+                    type: 'array',
+                    maxItems: 20,
+                    items: { type: 'string', maxLength: 240 },
+                  },
+                },
+                required: [
+                  'id',
+                  'kind',
+                  'stack',
+                  'capabilities',
+                  'evidence',
+                  'adrPaths',
+                  'adrInventoryComplete',
+                ],
+                additionalProperties: false,
+              },
+            },
+            decisions: {
+              type: 'array',
+              maxItems: 100,
+              items: {
+                type: 'object',
+                properties: {
+                  repositoryId: { type: 'string', maxLength: 80 },
+                  aspect: {
+                    type: 'string',
+                    enum: [
+                      'scope',
+                      'runtime',
+                      'architecture',
+                      'api',
+                      'data',
+                      'interface',
+                      'security',
+                      'configuration',
+                      'testing',
+                      'performance',
+                      'deployment',
+                      'observability',
+                      'release',
+                      'publishing',
+                    ],
+                  },
+                  slug: { type: 'string', minLength: 1, maxLength: 96 },
+                  title: { type: 'string', minLength: 1, maxLength: 160 },
+                  status: { type: 'string', enum: ['proposed', 'accepted'] },
+                  date: { type: 'string', maxLength: 10 },
+                  owner: { type: 'string', maxLength: 120 },
+                  approvalEvidence: { type: 'string', maxLength: 500 },
+                  context: { type: 'string', minLength: 1, maxLength: 4000 },
+                  drivers: {
+                    type: 'array',
+                    maxItems: 12,
+                    items: { type: 'string', maxLength: 500 },
+                  },
+                  options: {
+                    type: 'array',
+                    maxItems: 8,
+                    items: {
+                      type: 'object',
+                      properties: {
+                        name: { type: 'string', maxLength: 160 },
+                        tradeoffs: { type: 'string', maxLength: 1000 },
+                      },
+                      required: ['name', 'tradeoffs'],
+                      additionalProperties: false,
+                    },
+                  },
+                  decision: { type: 'string', minLength: 1, maxLength: 3000 },
+                  consequences: {
+                    type: 'array',
+                    maxItems: 16,
+                    items: { type: 'string', maxLength: 1000 },
+                  },
+                  verification: { type: 'string', minLength: 1, maxLength: 1000 },
+                  revisitWhen: { type: 'string', minLength: 1, maxLength: 1000 },
+                  evidencePaths: {
+                    type: 'array',
+                    maxItems: 20,
+                    items: { type: 'string', maxLength: 240 },
+                  },
+                },
+                required: [
+                  'repositoryId',
+                  'aspect',
+                  'slug',
+                  'title',
+                  'status',
+                  'context',
+                  'drivers',
+                  'options',
+                  'decision',
+                  'consequences',
+                  'verification',
+                  'revisitWhen',
+                  'evidencePaths',
+                ],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ['projectName', 'repositories'],
+          additionalProperties: false,
+        },
+      },
+      required: ['architecture'],
+      additionalProperties: false,
+    },
+    outputSchema: { type: 'object' },
   },
   {
     name: 'blueprint_plan_bundle_upgrade',
@@ -548,6 +751,9 @@ export function callTool(
           changedPaths: args.changedPaths,
         }),
       );
+    case 'blueprint_plan_project_architecture':
+      if (!args.architecture) throw new Error('Project architecture evidence is required.');
+      return returnResult(planProjectArchitecture(args.architecture));
     case 'blueprint_plan_bundle_upgrade':
       if (!Array.isArray(args.existingFiles))
         throw new Error('Existing file inventory is required.');

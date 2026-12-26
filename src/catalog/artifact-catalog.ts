@@ -272,6 +272,8 @@ For UI and design work, map interactions and states before implementation. For A
 
 When Engineering Blueprint MCP is connected, automatically use its workflow planner for development tasks and compose only relevant artifacts. Do not ask the user to invoke toolkit tools manually. Treat specialist roles as focused perspectives; delegate only when the current host supports it and parallel work adds value.
 
+For a project architecture plan or lifecycle audit, call \`blueprint_plan_project_architecture\` with only the repositories in scope and host-confirmed evidence. Ask only its applicable unanswered questions. Record each actual decision as a numbered ADR proposal and mark it Accepted only after owner approval evidence is supplied.
+
 Read docs/ENGINEERING_MEMORY.md when present for durable project context. Verify important entries against current source before relying on them. Record only confirmed decisions and stable facts with evidence after meaningful changes; keep secrets and transient session notes out of project memory. The host owns this file, not the MCP server.
 
 Read docs/REPO_BASELINE.md when present for the repository's module map and specification references. Verify referenced paths against the current checkout before relying on them.
