@@ -1,4 +1,4 @@
-const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.4';
+﻿const MCP_PACKAGE_SPEC = 'engineering-blueprint@4.0.5';
 
 export type ClientName = 'portable' | 'codex' | 'claude';
 

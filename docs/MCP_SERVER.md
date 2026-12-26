@@ -1,4 +1,4 @@
-# Engineering Blueprint MCP Server
+﻿# Engineering Blueprint MCP Server
 
 The package exposes its engineering toolkit only through this read-only MCP server. Its initialization instructions guide compatible agents to inspect the active repository and select a task-specific workflow automatically.
 
@@ -16,7 +16,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.4",
+        "engineering-blueprint@4.0.5",
         "engineering-blueprint-mcp"
       ]
     }
@@ -24,7 +24,7 @@ The MCP protocol adapter in `src/mcp/protocol.ts` translates protocol requests i
 }
 ```
 
-The published package is `engineering-blueprint@4.0.4`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
+The published package is `engineering-blueprint@4.0.5`; use the reviewed version for reproducible team configuration. The old `create-engineering-blueprint` package is deprecated with migration guidance. The configuration needs no project path or project-specific file access.
 
 ## Run from a checkout
 
@@ -60,7 +60,7 @@ Run `npm run mcp:interop` from a checkout for independent legacy and modern prot
 
 The stdio adapter keeps legacy `initialize` negotiation at `2025-06-18`. It also accepts the `2026-07-28` per-request metadata form for its implemented tools, resources, and prompts, supports `server/discover`, and returns an unsupported-version error for other per-request versions. This does not add HTTP transport or MCP extensions.
 
-Example: for “implement a React + TypeScript screen from this design,” the planner selects product and frontend perspectives, feature-slicing and accessibility skills, and frontend rules. For an unlisted framework it tells the coding agent to verify the actual project and official framework documentation.
+Example: for â€œimplement a React + TypeScript screen from this design,â€ the planner selects product and frontend perspectives, feature-slicing and accessibility skills, and frontend rules. For an unlisted framework it tells the coding agent to verify the actual project and official framework documentation.
 
 ## Provider and safety boundaries
 

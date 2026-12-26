@@ -1,6 +1,6 @@
-# GitHub Actions Setup â€” `alpinnz/engineering-blueprint`
+﻿# GitHub Actions Setup Ã¢â‚¬â€ `alpinnz/engineering-blueprint`
 
-> Release version: **4.0.4**. Last documentation review: **2026-12-27**.
+> Release version: **4.0.5**. Last documentation review: **2026-12-27**.
 > This project uses **GitHub repository-level Actions secret `NPM_TOKEN`** for immediate automated npm publishing. You do **not** need an Environment Secret or a GitHub Actions variable for the default mode.
 
 ## 1. Identity and entry points
@@ -25,7 +25,7 @@ The npm package name is a desired distribution identifier, **not proof of npm na
 2. Copy the contents of this repository into it, including **hidden `.github/` files** and the committed `package-lock.json`.
 3. Ensure `git remote -v` points at `https://github.com/alpinnz/engineering-blueprint.git` or your authorized SSH equivalent.
 4. Ensure `.github/workflows/quality.yml` and `publish.yml` exist on the **default branch**.
-5. In GitHub **Settings â†’ Actions â†’ General**, allow workflows to run; do not give the `GITHUB_TOKEN` general write permission. Workflows here request their own minimum permissions.
+5. In GitHub **Settings Ã¢â€ â€™ Actions Ã¢â€ â€™ General**, allow workflows to run; do not give the `GITHUB_TOKEN` general write permission. Workflows here request their own minimum permissions.
 6. Set up branch protection / repository rulesets for your default branch and `v*` tags. Protect workflow files and `package.json` with required PR reviews. `CODEOWNERS` includes `@alpinnz` as owner; require Code Owner review in the branch rule if desired.
 7. Confirm the desired npm package is still available or owned by your npm account. A public GitHub repo does not grant ownership of an npm package name.
 
@@ -38,7 +38,7 @@ You have selected the **Repository Secrets** location, not an Environment Secret
 3. Set **Name** to `NPM_TOKEN` (case-sensitive).
 4. Paste the npm **granular access token** into **Secret** and select **Add secret**.
 5. Revisit the secrets list to confirm the **name** exists. GitHub does not reveal the token value afterward.
-6. **Do not create** the repository variable `NPM_PUBLISH_METHOD` for default token mode. If it is currently `oidc`, change it to `token` or delete it under **Secrets and variables â†’ Actions â†’ Variables**.
+6. **Do not create** the repository variable `NPM_PUBLISH_METHOD` for default token mode. If it is currently `oidc`, change it to `token` or delete it under **Secrets and variables Ã¢â€ â€™ Actions Ã¢â€ â€™ Variables**.
 
 The workflow accesses the repository secret at its publishing step. The one-time legacy-package deprecation step used the secret for the v4.0.1 migration release:
 
@@ -65,7 +65,7 @@ GitHub `NPM_TOKEN` is an **npm Registry token**, not a Node.js API key, GitHub P
 
 ## 4. Verify release files and package metadata
 
-`package.json` and `package-lock.json` both use version `4.0.4`. The package metadata points at:
+`package.json` and `package-lock.json` both use version `4.0.5`. The package metadata points at:
 
 ```text
 name:        engineering-blueprint
@@ -80,7 +80,7 @@ Before tagging, run on any supported OS (Windows, macOS, or Linux):
 npm ci --ignore-scripts
 npm run precommit
 npm run prepublish:check
-npm run release:check -- --tag v4.0.4 --repo alpinnz/engineering-blueprint
+npm run release:check -- --tag v4.0.5 --repo alpinnz/engineering-blueprint
 npm pack --dry-run --json
 ```
 
@@ -92,11 +92,11 @@ After code review and green branch CI:
 
 ```bash
 git add .
-git commit -m "release: prepare engineering blueprint v4.0.4"
+git commit -m "release: prepare engineering blueprint v4.0.5"
 git push origin main
 
-git tag -a v4.0.4 -m "Release v4.0.4"
-git push origin v4.0.4
+git tag -a v4.0.5 -m "Release v4.0.5"
+git push origin v4.0.5
 ```
 
 If no files changed, skip the commit step. Replace `main` if your actual default branch differs. **Never tag a commit before it has been merged into your default branch.** The workflow specifically checks that the tagged commit belongs to the default branch.
@@ -106,12 +106,12 @@ Only **pushing the tag** starts publishing; an ordinary commit or branch push ru
 ## 6. GitHub Actions pipeline
 
 ```text
-push v4.0.4 tag (annotated)
+push v4.0.5 tag (annotated)
    |
    v
 verify job (no npm secret)
    - GitHub repository = alpinnz/engineering-blueprint
-   - tag = v4.0.4, version = 4.0.4, commit on default branch
+   - tag = v4.0.5, version = 4.0.5, commit on default branch
    - npm ci / format / syntax / package contents / release metadata / npm version availability
    - npm pack -> .tgz -> SHA256SUMS -> GitHub artifact
    |
@@ -124,10 +124,10 @@ publish-token job (default)
    |
    v
 deprecate-old-package job (v4.0.1 migration release only)
-   - not run by v4.0.4
+   - not run by v4.0.5
    |
    v
-npm Registry: engineering-blueprint@4.0.4
+npm Registry: engineering-blueprint@4.0.5
 Legacy package: create-engineering-blueprint (deprecated during v4.0.1 migration)
 ```
 
@@ -136,17 +136,17 @@ Find the run at <https://github.com/alpinnz/engineering-blueprint/actions>. The 
 ## 7. Verify the npm release
 
 ```bash
-npm view engineering-blueprint@4.0.4 version
+npm view engineering-blueprint@4.0.5 version
 npm view engineering-blueprint dist-tags --json
 npm view create-engineering-blueprint@4.0.0 deprecated
-npx --yes --package engineering-blueprint@4.0.4 engineering-blueprint-mcp
+npx --yes --package engineering-blueprint@4.0.5 engineering-blueprint-mcp
 ```
 
 Configure an MCP client with the published package and call `blueprint_list_artifacts`. Do not assume success until the Actions log and npm Registry confirm publication.
 
 ## 8. Upgrade to tokenless OIDC (recommended for 2027 and beyond)
 
-1. Publish/claim the npm package, then open npmjs.com â†’ Package Settings â†’ **Trusted Publisher**.
+1. Publish/claim the npm package, then open npmjs.com Ã¢â€ â€™ Package Settings Ã¢â€ â€™ **Trusted Publisher**.
 2. Select GitHub Actions: owner **`alpinnz`**, repository **`engineering-blueprint`**, workflow filename **`publish.yml`**; leave environment name **empty**, because the included workflow does not use a GitHub environment.
 3. Enable permission to call `npm publish` (not only `npm stage publish`).
 4. In GitHub Actions **Variables**, set `NPM_PUBLISH_METHOD` to **`oidc`**. (Default token mode is selected when the variable is unset or `token`.)
@@ -174,7 +174,7 @@ Complete the first successful OIDC publish within **2 days** of creating the tru
 
 ## Security reminders
 
-- Restrict branch and `v*` tag creation in **Settings â†’ Rules â†’ Rulesets**.
+- Restrict branch and `v*` tag creation in **Settings Ã¢â€ â€™ Rules Ã¢â€ â€™ Rulesets**.
 - Review workflow and dependency changes before merging.
 - Use `CODEOWNERS`, require code-owner review, and rotate granular tokens.
 - Never log tokens, paste them into chat, or commit `.npmrc` credentials.

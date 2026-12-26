@@ -270,6 +270,11 @@ function createWorkspaceFiles(
           `# ${workspace.id} Workspace Instructions`,
           '',
           'This workspace contains independent repositories. Identify the target repository before changing files. Read its AGENTS.md and docs/REPO_BASELINE.md, then follow module instructions where present.',
+          ...(clients.includes('codex')
+            ? [
+                'For Codex, also read .codex/rules/workspace.md for cross-repository coordination rules.',
+              ]
+            : []),
           '',
           'For work crossing repositories, inspect contracts and changes in each affected repository. Keep Git operations, checks, and commits scoped to the appropriate repository.',
           '',
@@ -293,11 +298,47 @@ function createWorkspaceFiles(
       ),
     },
   ];
+  if (clients.includes('codex'))
+    files.push({
+      path: '.codex/rules/workspace.md',
+      kind: 'workspace-client-rule',
+      content: markDocument(
+        [
+          '# Workspace Coordination',
+          '',
+          'Use this file for work that spans independent repositories in this workspace.',
+          '',
+          "- Select the repository that owns the requested behavior before editing. Read that repository's AGENTS.md and docs/REPO_BASELINE.md, then check applicable module instructions.",
+          '- Treat each repository as an independent Git root. Run commands, inspect status, and commit only within repositories that belong to the change.',
+          '- For cross-repository changes, verify the source and contract in every affected repository. Keep shared API or document paths tied to their owning repository.',
+          '- Keep workspace coordination guidance here; keep implementation, framework, and domain rules in the owning repository.',
+          '',
+        ].join('\n'),
+      ),
+    });
   if (clients.includes('claude'))
     files.push({
       path: 'CLAUDE.md',
       kind: 'workspace-client-instructions',
-      content: markDocument('@AGENTS.md\n'),
+      content: markDocument('@AGENTS.md\n@.claude/rules/workspace.md\n'),
+    });
+  if (clients.includes('claude'))
+    files.push({
+      path: '.claude/rules/workspace.md',
+      kind: 'workspace-client-rule',
+      content: markDocument(
+        [
+          '# Workspace Coordination',
+          '',
+          'Use this file for work that spans independent repositories in this workspace.',
+          '',
+          "- Select the repository that owns the requested behavior before editing. Read that repository's AGENTS.md and docs/REPO_BASELINE.md, then check applicable module instructions.",
+          '- Treat each repository as an independent Git root. Run commands, inspect status, and commit only within repositories that belong to the change.',
+          '- For cross-repository changes, verify the source and contract in every affected repository. Keep shared API or document paths tied to their owning repository.',
+          '- Keep workspace coordination guidance here; keep implementation, framework, and domain rules in the owning repository.',
+          '',
+        ].join('\n'),
+      ),
     });
   return files;
 }

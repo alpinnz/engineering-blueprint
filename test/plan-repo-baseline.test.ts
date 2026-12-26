@@ -138,6 +138,12 @@ test('plans workspace and scoped module instructions without replacing project-a
     ),
   );
   assert.ok(result.workspace?.files.some((file) => file.path === 'docs/REPO_BASELINE.md'));
+  assert.ok(result.workspace?.files.some((file) => file.path === '.codex/rules/workspace.md'));
+  assert.ok(result.workspace?.files.some((file) => file.path === '.claude/rules/workspace.md'));
+  assert.match(
+    result.workspace?.files.find((file) => file.path === 'AGENTS.md')?.proposedContent || '',
+    /\.codex\/rules\/workspace\.md/,
+  );
   const repo = result.repositories[0];
   assert.ok(repo.files.some((file) => file.path === 'src/billing/AGENTS.md'));
   assert.ok(repo.files.some((file) => file.path === 'src/billing/CLAUDE.md'));

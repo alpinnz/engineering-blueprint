@@ -1,4 +1,4 @@
-# Cross-platform MCP setup
+﻿# Cross-platform MCP setup
 
 The Engineering Blueprint MCP server runs on Windows, macOS, and Linux with Node.js 22 or later. This is a host requirement for the MCP server only; it does not constrain the repositories, languages, runtimes, frameworks, or Git providers it can guide. The server uses stdio and has no runtime npm dependencies.
 
@@ -16,7 +16,7 @@ Use the same MCP configuration on each operating system:
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.4",
+        "engineering-blueprint@4.0.5",
         "engineering-blueprint-mcp"
       ]
     }
@@ -24,7 +24,7 @@ Use the same MCP configuration on each operating system:
 }
 ```
 
-The npm package is `engineering-blueprint@4.0.4`; pin this reviewed version for repeatable setups. The previous `create-engineering-blueprint` package is deprecated. The server does not require a target path; the coding agent inspects the active package and passes confirmed framework, language, changed paths, and Git provider context to the planner.
+The npm package is `engineering-blueprint@4.0.5`; pin this reviewed version for repeatable setups. The previous `create-engineering-blueprint` package is deprecated. The server does not require a target path; the coding agent inspects the active package and passes confirmed framework, language, changed paths, and Git provider context to the planner.
 
 The toolkit is provider-neutral for GitHub, Bitbucket, GitLab, and other repositories. Remote issue, pull request, and pipeline operations require the matching provider integration and permission in the AI host; this package does not call hosting APIs.
 

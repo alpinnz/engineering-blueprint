@@ -1,6 +1,6 @@
 {
   "name": "engineering-blueprint",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "description": "Provider-neutral MCP engineering toolkit with task-aware workflows, specialist roles, skills, and hooks.",
   "type": "module",
   "bin": {

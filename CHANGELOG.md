@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.0.5 - Workspace coordination rules
+
+- Add workspace-scoped Codex and Claude rules for multi-repository coordination.
+- Make the generated workspace instructions link to the corresponding native rules.
+
+
 ## 4.0.4 - Repository baselines
 
 - Adds a read-only Repo Baseline planner for multiple repositories with per-repository rules, module maps, and host-supplied specification checks.
@@ -43,12 +49,12 @@
 - Adds regression testing guidance to implementation, debugging, and migration workflows.
 - Restores focused planner tests and exercises workflow selection through the packaged MCP smoke test.
 
-## 4.0.1 — Rename npm package
+## 4.0.1 â€” Rename npm package
 
 - Publishes this MCP toolkit as `engineering-blueprint`.
 - Deprecates `create-engineering-blueprint` after the new package is published, with migration guidance.
 
-## 4.0.0 — Cross-client agent toolkit
+## 4.0.0 â€” Cross-client agent toolkit
 
 - Makes the npm MCP server the package's only consumer-facing interface.
 - Provides shared engineering instructions, selectable agents and skills, reusable rules, and framework- and language-aware guidance.

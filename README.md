@@ -1,4 +1,4 @@
-# Engineering Blueprint Agent Toolkit
+﻿# Engineering Blueprint Agent Toolkit
 
 A provider-neutral engineering toolkit for MCP-connected coding agents. It supplies task-aware workflows, specialist roles, reusable skills and rules, curated framework profiles, custom-stack fallback guidance, a reviewable project memory template, and optional client hooks.
 
@@ -14,7 +14,7 @@ Add this server to your MCP client's configuration:
       "args": [
         "--yes",
         "--package",
-        "engineering-blueprint@4.0.4",
+        "engineering-blueprint@4.0.5",
         "engineering-blueprint-mcp"
       ]
     }
@@ -28,7 +28,7 @@ The server does not need a project path and does not read or write repository fi
 
 Portable `AGENTS.md`, skill folders, and role cards provide the shared baseline. Codex and Claude can also receive native files and an optional prompt hook that selects a workflow automatically. Other AI hosts can use the MCP catalog when they support MCP; automatic hook invocation depends on each host's capabilities and trust settings.
 
-The npm package is `engineering-blueprint`; pin `engineering-blueprint@4.0.4` for reproducible setups. The previous package, `create-engineering-blueprint`, is deprecated with a migration notice.
+The npm package is `engineering-blueprint`; pin `engineering-blueprint@4.0.5` for reproducible setups. The previous package, `create-engineering-blueprint`, is deprecated with a migration notice.
 
 ## Catalog and authoring
 
